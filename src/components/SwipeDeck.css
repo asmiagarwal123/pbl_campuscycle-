@@ -1,0 +1,135 @@
+.swipe-overlay {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100vw;
+    height: 100vh;
+    background: rgba(0, 0, 0, 0.4);
+    backdrop-filter: blur(8px);
+    z-index: 2000;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+}
+
+.swipe-modal-content {
+    width: 480px;
+    max-width: 95vw;
+    height: 90vh;
+    background: #fbfbfd;
+    border-radius: 30px;
+    display: flex;
+    flex-direction: column;
+    padding: 24px;
+    box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.25);
+    position: relative;
+}
+
+.swipe-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 20px;
+}
+
+.deck-container {
+    flex: 1;
+    position: relative;
+    width: 100%;
+    perspective: 1000px;
+}
+
+.swipe-card {
+    position: absolute;
+    width: 100%;
+    height: 100%;
+    background: white;
+    border-radius: 20px;
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+    overflow: hidden;
+    transition: transform 0.3s ease, opacity 0.3s ease;
+    user-select: none;
+    cursor: grab;
+}
+
+.swipe-card:active {
+    cursor: grabbing;
+}
+
+.swipe-card img {
+    width: 100%;
+    height: 70%;
+    object-fit: cover;
+}
+
+.swipe-card-info {
+    padding: 20px;
+}
+
+.swipe-card-info h3 {
+    font-size: 1.5rem;
+    margin-bottom: 8px;
+}
+
+.swipe-card-info .price {
+    font-size: 1.25rem;
+    color: var(--primary);
+    font-weight: 700;
+}
+
+.swipe-controls {
+    display: flex;
+    justify-content: center;
+    gap: 30px;
+    padding: 20px 0;
+}
+
+.swipe-btn {
+    width: 70px;
+    height: 70px;
+    border-radius: 50%;
+    border: none;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.5rem;
+    cursor: pointer;
+    transition: transform 0.2s ease;
+    box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+}
+
+.swipe-btn:hover {
+    transform: scale(1.1);
+}
+
+.swipe-btn.dislike {
+    background: #fff;
+    color: #ff3b30;
+}
+
+.swipe-btn.like {
+    background: #fff;
+    color: #34c759;
+}
+
+@keyframes swipe-left {
+    to {
+        transform: translateX(-200%) rotate(-30deg);
+        opacity: 0;
+    }
+}
+
+@keyframes swipe-right {
+    to {
+        transform: translateX(200%) rotate(30deg);
+        opacity: 0;
+    }
+}
+
+.swiped-left {
+    animation: swipe-left 0.5s forwards;
+}
+
+.swiped-right {
+    animation: swipe-right 0.5s forwards;
+}
