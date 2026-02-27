@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import { useState } from 'react';
 import { BrowserRouter, Routes, Route, Navigate, useNavigate } from 'react-router-dom';
 import { useAppContext, AppProvider } from './context/AppContext';
 import Sidebar from './components/Sidebar';
@@ -20,6 +20,7 @@ const LandingPage = () => {
   // ✨ AUTHENTICATION STATES
   const [showLogin, setShowLogin] = useState(false);
   const [email, setEmail] = useState('');
+  const [password, setPassword] = useState('');
   const [authError, setAuthError] = useState('');
 
   const handleRoleSelect = (role) => {
@@ -27,9 +28,11 @@ const LandingPage = () => {
       setShowLogin(true); // Open the secure login modal for students
     } else {
       // Let NGO and Admin bypass for demo purposes
-      loginAsRole(role);
-      if (role === 'ngo') navigate('/ngo');
-      else if (role === 'admin') navigate('/admin');
+      const demoEmail = role === 'ngo' ? 'ngo@partner.org' : 'admin@campuscycle.local';
+      loginAsRole(role, demoEmail, 'abcd1234').then(() => {
+        if (role === 'ngo') navigate('/ngo');
+        else if (role === 'admin') navigate('/admin');
+      });
     }
   };
 
@@ -40,8 +43,9 @@ const LandingPage = () => {
 
     // Check if the email belongs to a university
     if (emailLower.endsWith('.edu') || emailLower.endsWith('.edu.in') || emailLower.includes('sit')) {
-      loginAsRole('student');
-      navigate('/dashboard');
+      loginAsRole('student', emailLower, password).then(() => navigate('/dashboard')).catch((err) => {
+        setAuthError(err?.message || 'Login failed.');
+      });
     } else {
       setAuthError('Access Denied. Please use a valid university (.edu or .edu.in) email address.');
     }
@@ -138,7 +142,7 @@ const LandingPage = () => {
       {showLogin && (
         <div style={{ position: 'fixed', inset: 0, background: 'rgba(0,0,0,0.5)', backdropFilter: 'blur(8px)', zIndex: 9999, display: 'flex', alignItems: 'center', justifyContent: 'center', padding: '20px' }}>
           <div className="animate-scale-in apple-card" style={{ background: 'white', padding: '48px', width: '100%', maxWidth: '420px', borderRadius: '24px', position: 'relative', boxShadow: '0 25px 50px -12px rgba(0,0,0,0.25)' }}>
-            <button onClick={() => { setShowLogin(false); setAuthError(''); setEmail(''); }} style={{ position: 'absolute', top: '24px', right: '24px', background: '#f5f5f7', border: 'none', fontSize: '1.2rem', cursor: 'pointer', width: '36px', height: '36px', borderRadius: '50%', display: 'flex', alignItems: 'center', justifyContent: 'center', color: '#86868b' }}>✕</button>
+            <button onClick={() => { setShowLogin(false); setAuthError(''); setEmail(''); setPassword(''); }} style={{ position: 'absolute', top: '24px', right: '24px', background: '#f5f5f7', border: 'none', fontSize: '1.2rem', cursor: 'pointer', width: '36px', height: '36px', borderRadius: '50%', display: 'flex', alignItems: 'center', justifyContent: 'center', color: '#86868b' }}>✕</button>
             <div style={{ fontSize: '3rem', marginBottom: '16px' }}>🔐</div>
             <h2 style={{ margin: '0 0 8px 0', fontSize: '1.8rem', fontWeight: '800', color: '#1d1d1f' }}>Student SSO</h2>
             <p style={{ color: '#86868b', marginBottom: '32px', fontSize: '0.95rem', lineHeight: '1.5' }}>CampusCycle is a closed ecosystem. Please authenticate with your university email.</p>
@@ -150,6 +154,14 @@ const LandingPage = () => {
                 required
                 value={email}
                 onChange={(e) => { setEmail(e.target.value); setAuthError(''); }}
+                style={{ width: '100%', padding: '16px', borderRadius: '12px', border: '1px solid #e2e8f0', background: '#f8fafc', fontSize: '1rem', outline: 'none', marginBottom: '16px' }}
+              />
+              <input
+                type="password"
+                placeholder="Password"
+                required
+                value={password}
+                onChange={(e) => { setPassword(e.target.value); setAuthError(''); }}
                 style={{ width: '100%', padding: '16px', borderRadius: '12px', border: '1px solid #e2e8f0', background: '#f8fafc', fontSize: '1rem', outline: 'none', marginBottom: '16px' }}
               />
               {authError && <div style={{ background: '#fef2f2', color: '#dc2626', padding: '12px', borderRadius: '8px', fontSize: '0.85rem', margin: '0 0 20px 0', fontWeight: '600', border: '1px solid #fee2e2' }}>{authError}</div>}

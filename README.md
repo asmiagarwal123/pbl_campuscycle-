@@ -43,11 +43,44 @@ A global assistant that intelligently parses the campus inventory to find exactl
    ```bash
    npm install
    ```
-2. **Launch Portal**:
+2. **Start MongoDB (required)**:
+
+   - **Option A (Docker, recommended)**:
+
+     ```bash
+     npm run db:up
+     ```
+
+     Then open the DB in your browser (Mongo Express UI):
+     - `http://localhost:8081`
+
+   - **Option B (MongoDB Atlas / local install)**:
+     - Copy env file:
+
+       ```bash
+       cp .env.example .env
+       ```
+
+     - Edit `.env` and set `MONGODB_URI` to your database connection string.
+
+3. **Launch Web + API**:
    ```bash
    npm run dev
    ```
-3. **Select Portal**: Enter via the Student, NGO, or Admin portals on the landing page.
+4. **Select Portal**: Enter via the Student, NGO, or Admin portals on the landing page.
+
+---
+
+## 🔌 API Notes (MongoDB-backed)
+- **API base**: proxied under `/api` during dev
+- **Auth**: JWT stored in localStorage (`cc_token`)
+- **Collections**: users, items, missions, orders, requests
+- **Seeding**: if DB is empty, the API auto-seeds the same demo inventory/missions used previously
+
+## 🗄️ Viewing DB in Browser
+- If you started via Docker (`npm run db:up`), open:
+  - `http://localhost:8081` (Mongo Express)
+- Database name: `campuscycle`
 
 ---
 

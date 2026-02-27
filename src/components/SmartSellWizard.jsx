@@ -38,7 +38,7 @@ const SmartSellWizard = ({ onClose, initialPath = null }) => {
         }
     };
 
-    const handleSubmit = (e) => {
+    const handleSubmit = async (e) => {
         e.preventDefault();
         setError('');
 
@@ -58,17 +58,21 @@ const SmartSellWizard = ({ onClose, initialPath = null }) => {
             }
         }
 
-        createItem({
-            title: formData.title,
-            price: path === 'donate' ? 0 : Number(formData.price),
-            type: path,
-            condition: formData.condition,
-            proofOfBill: formData.proofOfBill,
-            returnDeadline: formData.returnDeadline,
-            missionId: formData.missionId,
-            image: formData.image
-        });
-        setStep(3);
+        try {
+            await createItem({
+                title: formData.title,
+                price: path === 'donate' ? 0 : Number(formData.price),
+                type: path,
+                condition: formData.condition,
+                proofOfBill: formData.proofOfBill,
+                returnDeadline: formData.returnDeadline,
+                missionId: formData.missionId,
+                image: formData.image
+            });
+            setStep(3);
+        } catch (e2) {
+            setError(e2?.message || 'Failed to create item.');
+        }
     };
 
     return (

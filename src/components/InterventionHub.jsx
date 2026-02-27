@@ -7,23 +7,26 @@ const InterventionHub = () => {
     const [isVerifying, setIsVerifying] = useState(false);
     const [result, setResult] = useState(null); // { success, message }
 
-    const handleVerify = (e) => {
+    const handleVerify = async (e) => {
         e.preventDefault();
         if (pin.length !== 4) return;
 
         setIsVerifying(true);
         setResult(null);
 
-        setTimeout(() => {
-            const success = verifyPin(pin);
-            setIsVerifying(false);
+        try {
+            const success = await verifyPin(pin);
             if (success) {
                 setResult({ success: true, message: 'PIN Verified. Exchange Authorized.' });
                 setPin('');
             } else {
                 setResult({ success: false, message: 'Invalid or Expired PIN.' });
             }
-        }, 1200);
+        } catch (e2) {
+            setResult({ success: false, message: e2?.message || 'Verification failed.' });
+        } finally {
+            setIsVerifying(false);
+        }
     };
 
     return (

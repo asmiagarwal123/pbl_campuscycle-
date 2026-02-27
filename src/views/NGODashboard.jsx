@@ -1,10 +1,29 @@
 import React, { useState } from 'react';
 import { useAppContext } from '../context/AppContext';
 import InterventionHub from '../components/InterventionHub';
+import HyderabadNGOMap from '../components/HyderabadNGOMap';
 
 // --- Re-designed NGO Layout Modules ---
 
-const DashboardHome = ({ totalDonations, activeMissions, fuelSaved, orders, items }) => (
+const DashboardHome = ({ totalDonations, activeMissions, fuelSaved, orders, items, missions }) => {
+    const ngoPoints = Array.from(
+        new Map(
+            missions
+                .filter(m => typeof m.lat === 'number' && typeof m.lng === 'number')
+                .map(m => [
+                    m.ngoName,
+                    {
+                        id: m.id,
+                        name: m.ngoName,
+                        lat: m.lat,
+                        lng: m.lng,
+                        title: m.title,
+                    }
+                ])
+        ).values()
+    );
+
+    return (
     <div className="animate-fade-in">
         <header style={{ marginBottom: '48px' }}>
             <h1 style={{ fontSize: '3.5rem', fontWeight: '800', letterSpacing: '-0.05em', marginBottom: '12px' }}>Operational Hub.</h1>
@@ -71,13 +90,17 @@ const DashboardHome = ({ totalDonations, activeMissions, fuelSaved, orders, item
                 </div>
             </div>
 
-            {/* RIGHT: Quick Controls & Alert Card */}
+            {/* RIGHT: Quick Controls, NGO Map & Profile Card */}
             <div style={{ display: 'flex', flexDirection: 'column', gap: '32px' }}>
                 <div className="apple-card" style={{ padding: '40px', background: '#1d1d1f', color: 'white', border: 'none' }}>
                     <div style={{ fontSize: '2.5rem', marginBottom: '16px' }}>⚡</div>
                     <h3 style={{ fontSize: '1.5rem', fontWeight: '800', marginBottom: '12px' }}>Verify Batch</h3>
                     <p style={{ opacity: 0.7, marginBottom: '24px' }}>Found a student with a PIN? Verify the transaction instantly.</p>
                     <button className="btn-apple" style={{ background: 'white', color: 'black', width: '100%' }}>Launch Scanner</button>
+                </div>
+
+                <div className="apple-card" style={{ padding: 0, height: '260px', overflow: 'hidden' }}>
+                    <HyderabadNGOMap ngos={ngoPoints} />
                 </div>
 
                 <div className="apple-card" style={{ padding: '32px', border: '1px solid #f2f2f7', background: 'white' }}>
@@ -104,7 +127,7 @@ const DashboardHome = ({ totalDonations, activeMissions, fuelSaved, orders, item
 
         </div>
     </div>
-);
+)};
 
 const MissionsView = ({ missions, user, setIsCreateModalOpen }) => (
     <div className="animate-fade-in">
@@ -158,11 +181,15 @@ const NGODashboard = ({ currentView }) => {
     const [title, setTitle] = useState('');
     const [target, setTarget] = useState(100);
 
-    const handleCreate = (e) => {
+    const handleCreate = async (e) => {
         e.preventDefault();
-        createMission({ title, target, ngoName: user.name, urgency: 'High' });
-        // Transition to the success screen instead of using an alert
-        setModalStep(2); 
+        try {
+            await createMission({ title, target, ngoName: user.name, urgency: 'High' });
+            // Transition to the success screen instead of using an alert
+            setModalStep(2);
+        } catch (e2) {
+            alert(e2?.message || 'Failed to create mission');
+        }
     };
 
     const handleCloseModal = () => {
@@ -188,6 +215,7 @@ const NGODashboard = ({ currentView }) => {
                     fuelSaved={fuelSaved}
                     orders={orders}
                     items={items}
+                    missions={missions}
                 />
             )}
             {currentView === 'needs' && <MissionsView missions={missions} user={user} setIsCreateModalOpen={setIsCreateModalOpen} />}

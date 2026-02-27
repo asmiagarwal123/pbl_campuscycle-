@@ -10,18 +10,20 @@ const CartDrawer = ({ isOpen, onClose, cart, setCart }) => {
 
     const totalCash = cart.filter(i => i.price > 0).reduce((acc, i) => acc + i.price, 0);
 
-    const handlePlaceOrder = () => {
+    const handlePlaceOrder = async () => {
         setIsCheckingOut(true);
 
-        // v6.0: Batch checkout generates ONE PIN for the whole bag
-        checkout(cart, paymentMode);
-
-        setTimeout(() => {
+        try {
+            // v6.0: Batch checkout generates ONE PIN for the whole bag
+            await checkout(cart, paymentMode);
             setCart([]);
-            setIsCheckingOut(false);
             onClose();
             alert('Secure Checkout Complete! One 4-digit PIN generated for your entire bag. View it in My Orders.');
-        }, 1500);
+        } catch (e) {
+            alert(e?.message || 'Checkout failed');
+        } finally {
+            setIsCheckingOut(false);
+        }
     };
 
     const removeItem = (id) => {
