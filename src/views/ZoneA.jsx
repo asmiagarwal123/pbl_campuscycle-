@@ -7,7 +7,7 @@ const ZoneA = ({ onBuy }) => {
 
     const [showSwipeModal, setShowSwipeModal] = useState(false);
     const [isListing, setIsListing] = useState(false);
-    const [scanning, setScanning] = useState(false);
+    const [analyzing, setAnalyzing] = useState(false);
     const [scanResult, setScanResult] = useState(null);
     const [currentIndex, setCurrentIndex] = useState(0);
 
@@ -26,17 +26,17 @@ const ZoneA = ({ onBuy }) => {
     };
 
     const handleVerify = () => {
-        setScanning(true);
+        setAnalyzing(true);
         setScanResult(null);
         setTimeout(() => {
-            setScanning(false);
+            setAnalyzing(false);
             setScanResult({
                 model: 'iPhone 13 Pro',
                 condition: 'Open Box - Like New',
                 offer: 55000,
                 verification: 'Verified Authentic'
             });
-        }, 2500);
+        }, 2200);
     };
 
     if (isListing) {
@@ -66,15 +66,12 @@ const ZoneA = ({ onBuy }) => {
                             position: 'relative',
                             overflow: 'hidden'
                         }}>
-                            {scanning && (
-                                <div className="scan-line" style={{ background: 'rgba(0, 113, 227, 0.5)', boxShadow: '0 0 20px #0071e3' }}></div>
-                            )}
                             <span style={{ fontSize: '3rem' }}>📄</span>
-                            <span style={{ fontWeight: '500' }}>{scanning ? 'Processing Metadata...' : 'Drag and drop invoice'}</span>
+                            <span style={{ fontWeight: '500' }}>{analyzing ? 'Analyzing Documentation...' : 'Drag and drop invoice'}</span>
                         </div>
                         {!scanResult && (
-                            <button className="btn-apple" style={{ width: '100%' }} onClick={handleVerify} disabled={scanning}>
-                                {scanning ? 'Verifying...' : 'Initiate Verification'}
+                            <button className="btn-apple" style={{ width: '100%' }} onClick={handleVerify} disabled={analyzing}>
+                                {analyzing ? 'Verifying...' : 'Initiate Verification'}
                             </button>
                         )}
                     </div>
@@ -155,8 +152,19 @@ const ZoneA = ({ onBuy }) => {
                                         {isUrgent && <span className="role-badge" style={{ fontSize: '0.65rem', background: '#fee2e2', color: '#b91c1c' }}>ENDS SOON</span>}
                                     </div>
                                     <p style={{ color: '#86868b', fontSize: '0.9rem', marginBottom: '8px' }}>{item.description}</p>
-                                    <div style={{ display: 'flex', alignItems: 'center', gap: '6px', fontSize: '0.8rem', color: isUrgent ? '#ef4444' : '#86868b', fontWeight: isUrgent ? '700' : '500' }}>
-                                        <span>⏰ Expires in: {displayTime}</span>
+                                    <div style={{
+                                        display: 'flex',
+                                        alignItems: 'center',
+                                        gap: '6px',
+                                        fontSize: '0.9rem',
+                                        color: '#ef4444',
+                                        fontWeight: '800',
+                                        background: 'rgba(239, 68, 68, 0.1)',
+                                        padding: '4px 12px',
+                                        borderRadius: '8px',
+                                        width: 'fit-content'
+                                    }}>
+                                        <span>⏰ EXPIRES IN: {displayTime.toUpperCase()}</span>
                                     </div>
                                 </div>
                                 <div style={{ textAlign: 'right', minWidth: '150px' }}>

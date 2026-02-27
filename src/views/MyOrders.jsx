@@ -1,73 +1,114 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { useAppContext } from '../context/AppContext';
-import ReturnIntercept from '../components/ReturnIntercept';
 
-const MyOrders = ({ onReturnConfirm, showToast }) => {
-    const { myOrders } = useAppContext();
-    const [selectedOrder, setSelectedOrder] = useState(null);
+const MyOrders = () => {
+    const { orders, items, user } = useAppContext();
+    const [now, setNow] = useState(Date.now());
 
-    const handleReturnClick = (order) => {
-        setSelectedOrder(order);
-    };
+    useEffect(() => {
+        const timer = setInterval(() => setNow(Date.now()), 10000); // Update every 10s
+        return () => clearInterval(timer);
+    }, []);
+
+    // Group orders by Batch PIN for unified display
+    const myOrders = orders.filter(o => o.buyerId === user?.id);
+
+    // Create a Map of pins to orders
+    const batches = myOrders.reduce((acc, order) => {
+        if (!acc[order.pin]) acc[order.pin] = [];
+        acc[order.pin].push(order);
+        return acc;
+    }, {});
 
     return (
-        <div className="animate-fade-in" style={{ padding: '20px' }}>
-            <div className="apple-card" style={{
-                background: 'linear-gradient(135deg, #0071e3, #42a5f5)',
-                color: 'white',
-                marginBottom: '32px',
-                padding: '32px',
-                borderRadius: '24px',
-                display: 'flex',
-                justifyContent: 'space-between',
-                alignItems: 'center'
-            }}>
-                <div style={{ maxWidth: '70%' }}>
-                    <h2 style={{ fontSize: '1.8rem', fontWeight: '800', marginBottom: '8px' }}>Stop! Don't wait 5 days.</h2>
-                    <p style={{ fontSize: '1.1rem', opacity: 0.9 }}>
-                        Drop your returns at any <strong>Logistics Node</strong> for an <strong>Instant Refund + 50 Karma Coins!</strong>
-                    </p>
+        <div className="animate-fade-in" style={{ padding: '24px', maxWidth: '900px', margin: '0 auto' }}>
+            <h1 style={{ fontSize: '2.5rem', fontWeight: '800', letterSpacing: '-0.04em', marginBottom: '32px' }}>My Stash.</h1>
+
+            {Object.keys(batches).length === 0 ? (
+                <div className="apple-card" style={{ padding: '60px', textAlign: 'center', opacity: 0.6 }}>
+                    <div style={{ fontSize: '3rem', marginBottom: '16px' }}>📦</div>
+                    <h3>Your stash is empty.</h3>
+                    <p>Items you buy or donate will appear here for handover.</p>
                 </div>
-                <div style={{ fontSize: '4rem' }}>🛒⚡</div>
-            </div>
+            ) : (
+                <div style={{ display: 'flex', flexDirection: 'column', gap: '40px' }}>
+                    {Object.entries(batches).reverse().map(([pin, batchOrders]) => {
+                        const firstOrder = batchOrders[0];
+                        const isExpired = now > firstOrder.reservationExpiry;
+                        const isCompleted = batchOrders.every(o => o.status === 'COMPLETED');
+                        const isPending = !isCompleted && !isExpired;
 
-            <h1 className="sub-title">My Orders</h1>
+                        return (
+                            <div key={pin} className="apple-card" style={{
+                                padding: '32px',
+                                border: isPending ? '2px solid #0071e3' : '1px solid #eee',
+                                background: isExpired ? '#fffcfc' : 'white'
+                            }}>
+                                <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: '24px', alignItems: 'center' }}>
+                                    <div>
+                                        <span style={{ fontSize: '0.75rem', fontWeight: '800', color: '#86868b', textTransform: 'uppercase' }}>
+                                            Batch Handover
+                                        </span>
+                                        <h3 style={{ margin: 0, fontSize: '1.2rem' }}>{batchOrders.length} Items in Bag</h3>
+                                    </div>
+                                    <span style={{
+                                        fontSize: '0.8rem', fontWeight: '800', padding: '6px 12px', borderRadius: '8px',
+                                        background: isCompleted ? '#f0fdf4' : isExpired ? '#fee2e2' : '#eef2ff',
+                                        color: isCompleted ? '#15803d' : isExpired ? '#991b1b' : '#4338ca'
+                                    }}>
+                                        {isCompleted ? '✓ COMPLETED' : isExpired ? '⚡ EXPIRED' : '🕒 PENDING HANDOVER'}
+                                    </span>
+                                </div>
 
-            <div style={{ display: 'flex', flexDirection: 'column', gap: '20px', marginBottom: '100px' }}>
-                {myOrders.map(order => (
-                    <div key={order.id} className="apple-card" style={{ display: 'flex', gap: '24px', alignItems: 'center' }}>
-                        <img src={order.image} alt={order.name} style={{ width: '60px', height: '60px', borderRadius: '12px', objectFit: 'cover' }} />
-                        <div style={{ flex: 1 }}>
-                            <h3 style={{ fontSize: '1rem', marginBottom: '4px' }}>{order.name}</h3>
-                            <p style={{ color: '#86868b', fontSize: '0.8rem' }}>Ordered: {order.date} • ₹{order.price}</p>
-                            <div style={{ marginTop: '8px' }}>
-                                <span className="role-badge" style={{
-                                    background: order.status.includes('Instant') ? '#f0fdf4' : '#f5f5f7',
-                                    color: order.status.includes('Instant') ? '#15803d' : '#86868b'
-                                }}>
-                                    {order.status}
-                                </span>
+                                <div style={{ display: 'flex', flexWrap: 'wrap', gap: '16px', marginBottom: '32px' }}>
+                                    {batchOrders.map(order => {
+                                        const item = items.find(i => i.id === order.itemId);
+                                        return (
+                                            <div key={order.id} style={{ display: 'flex', alignItems: 'center', gap: '12px', background: '#f5f5f7', padding: '8px 16px', borderRadius: '12px' }}>
+                                                <img src={item?.image} style={{ width: '40px', height: '40px', borderRadius: '6px', objectFit: 'cover' }} />
+                                                <div>
+                                                    <div style={{ fontSize: '0.85rem', fontWeight: '700' }}>{item?.title}</div>
+                                                    <div style={{ fontSize: '0.75rem', color: '#86868b' }}>₹{item?.price}</div>
+                                                </div>
+                                            </div>
+                                        );
+                                    })}
+                                </div>
+
+                                {isPending && (
+                                    <div style={{
+                                        padding: '32px', background: '#1d1d1f', color: 'white', borderRadius: '20px',
+                                        display: 'flex', justifyContent: 'space-between', alignItems: 'center'
+                                    }}>
+                                        <div>
+                                            <div style={{ fontSize: '0.75rem', fontWeight: '700', opacity: 0.6, textTransform: 'uppercase', marginBottom: '8px' }}>
+                                                Show this Pickup PIN
+                                            </div>
+                                            <div style={{ fontSize: '3.5rem', fontWeight: '800', letterSpacing: '8px', fontFamily: 'monospace' }}>
+                                                {pin}
+                                            </div>
+                                        </div>
+                                        <div style={{ textAlign: 'right' }}>
+                                            <div style={{ fontSize: '0.75rem', fontWeight: '700', color: '#ff453a', marginBottom: '8px' }}>
+                                                EXPIRES IN
+                                            </div>
+                                            <div style={{ fontSize: '1.5rem', fontWeight: '800' }}>
+                                                {Math.max(0, Math.floor((firstOrder.reservationExpiry - now) / (1000 * 60 * 60)))}h
+                                                <span style={{ fontSize: '1rem', opacity: 0.6 }}> {Math.floor(((firstOrder.reservationExpiry - now) % (1000 * 60 * 60)) / (1000 * 60))}m</span>
+                                            </div>
+                                        </div>
+                                    </div>
+                                )}
+
+                                {isPending && (
+                                    <p style={{ marginTop: '20px', fontSize: '0.9rem', color: '#86868b', textAlign: 'center' }}>
+                                        The Receiver (NGO/Admin) must enter this PIN into their Logistics Hub to verify.
+                                    </p>
+                                )}
                             </div>
-                        </div>
-                        {!order.status.includes('Refund') && !order.status.includes('Returning') && (
-                            <button
-                                className="btn-apple"
-                                style={{ background: '#f5f5f7', color: '#ff3b30', fontSize: '0.8rem', padding: '8px 16px' }}
-                                onClick={() => handleReturnClick(order)}
-                            >
-                                Instant Return
-                            </button>
-                        )}
-                    </div>
-                ))}
-            </div>
-
-            {selectedOrder && (
-                <ReturnIntercept
-                    order={selectedOrder}
-                    onCancel={() => setSelectedOrder(null)}
-                    onConfirm={onReturnConfirm}
-                />
+                        );
+                    })}
+                </div>
             )}
         </div>
     );

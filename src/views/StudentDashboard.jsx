@@ -1,205 +1,199 @@
 import React, { useState } from 'react';
+import { useNavigate } from 'react-router-dom';
 import { useAppContext } from '../context/AppContext';
 import SmartSellWizard from '../components/SmartSellWizard';
+import CartDrawer from '../components/CartDrawer';
 
-const StudentDashboard = ({ showOtp, activePass, setActivePass, setActiveTab }) => {
-    const { user } = useAppContext();
+const StudentDashboard = () => {
+    const { user, items } = useAppContext();
+    const navigate = useNavigate();
     const [isSellWizardOpen, setIsSellWizardOpen] = useState(false);
+    const [wizardPath, setWizardPath] = useState(null); // 'flash', 'thrift', 'donate'
+    const [isCartOpen, setIsCartOpen] = useState(false);
+    const [cart, setCart] = useState([]);
 
-    // Stats and Zones data
-    const stats = [
-        { id: 1, label: 'CO2 Saved', value: `${user.co2Saved} kg`, icon: '🌿', color: '#f0fdf4' },
-        { id: 2, label: 'Money Saved', value: `₹ ${user.recoveredMoney.toLocaleString()}`, icon: '💰', color: '#fffbeb' },
-        { id: 3, label: 'Campus Rank', value: `#${user.campusRank}`, icon: '🏆', color: '#f5f3ff' },
-        { id: 4, label: 'Karma Score', value: '450', icon: '✨', color: '#ecfeff' },
-    ];
+    const addToCart = (item) => {
+        if (cart.find(i => i.id === item.id)) {
+            alert('Item already in bag.');
+            return;
+        }
+        setCart(prev => [...prev, item]);
+        setIsCartOpen(true);
+    };
 
-    // Fix 5: Dynamic Pickup Pass View Implementation
-    if (showOtp) {
-        return (
-            <div className="animate-fade-in" style={{ padding: '24px', maxWidth: '600px', margin: '32px auto' }}>
-                <header style={{ marginBottom: '32px', textAlign: 'center' }}>
-                    <h1 className="section-title">My Pickup Pass</h1>
-                    <p style={{ color: 'var(--text-muted)' }}>Show this code at the logistics hub to complete the handover.</p>
-                </header>
+    const openWizard = (path) => {
+        setWizardPath(path);
+        setIsSellWizardOpen(true);
+    };
 
-                {activePass ? (
-                    <div className="apple-card" style={{
-                        textAlign: 'center',
-                        padding: '48px',
-                        background: 'linear-gradient(135deg, #ffffff 0%, #f5f3ff 100%)',
-                        border: '2px solid #ddd6fe',
-                        borderRadius: '32px'
+    const activeItems = items.filter(item => item.status === 'ACTIVE');
+    const flashItems = activeItems.filter(item => item.type === 'flash');
+    const thriftItems = activeItems.filter(item => item.type === 'thrift');
+
+    const calculateTimeLeft = (deadline) => {
+        const diff = new Date(deadline) - new Date();
+        if (diff <= 0) return 'Expired';
+        const hours = Math.floor(diff / (1000 * 60 * 60));
+        const mins = Math.floor((diff % (1000 * 60 * 60)) / (1000 * 60));
+        return `${hours}h ${mins}m left`;
+    };
+
+    return (
+        <div className="student-dashboard animate-fade-in" style={{ padding: '0 40px 100px' }}>
+            {/* Header / Impact Hub */}
+            <div style={{ padding: '48px 0', borderBottom: '1px solid #f2f2f7', marginBottom: '48px' }}>
+                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '48px' }}>
+                    <div>
+                        <h1 style={{ fontSize: '3rem', fontWeight: '800', letterSpacing: '-0.05em', marginBottom: '8px' }}>
+                            Welcome back, <span style={{ color: '#0071e3' }}>{user?.name?.split(' ')[0]}</span>
+                        </h1>
+                        <p style={{ color: '#86868b', fontSize: '1.2rem' }}>You've saved {user?.co2Saved}kg of CO2 this semester. Amazing.</p>
+                    </div>
+                    <div onClick={() => setIsCartOpen(true)} className="apple-card hover-lift" style={{
+                        padding: '16px 28px', borderRadius: '40px', cursor: 'pointer', display: 'flex', gap: '12px', alignItems: 'center',
+                        background: 'black', color: 'white'
                     }}>
-                        <div style={{ fontSize: '1rem', color: '#5b21b6', fontWeight: '700', marginBottom: '24px', letterSpacing: '1px' }}>
-                            SECURE ACCESS PIN
-                        </div>
-                        <div style={{
-                            fontSize: '4.5rem',
-                            fontWeight: '800',
-                            letterSpacing: '12px',
-                            color: 'var(--primary)',
-                            background: '#f8fafc',
-                            padding: '32px 12px',
-                            borderRadius: '24px',
-                            marginBottom: '40px',
-                            boxShadow: 'inset 0 2px 8px rgba(0,0,0,0.05)',
-                            fontFamily: 'monospace'
-                        }}>
-                            {activePass.pin}
-                        </div>
+                        <span style={{ fontSize: '1.4rem' }}>🛒</span>
+                        <span style={{ fontWeight: '800', fontSize: '1.1rem' }}>My Bag ({cart.length})</span>
+                    </div>
+                </div>
 
-                        <div style={{ textAlign: 'left', background: 'white', padding: '24px', borderRadius: '20px', border: '1px solid #f1f5f9' }}>
-                            <div style={{ marginBottom: '16px' }}>
-                                <label style={{ fontSize: '0.75rem', fontWeight: '700', color: '#86868b', textTransform: 'uppercase' }}>Item to Handover</label>
-                                <div style={{ fontSize: '1.25rem', fontWeight: '700' }}>{activePass.item}</div>
-                            </div>
-                            <div style={{ marginBottom: '16px' }}>
-                                <label style={{ fontSize: '0.75rem', fontWeight: '700', color: '#86868b', textTransform: 'uppercase' }}>Pickup Destination</label>
-                                <div style={{ fontSize: '1.1rem', fontWeight: '600' }}>📍 {activePass.node}</div>
-                            </div>
-                            <div>
-                                <label style={{ fontSize: '0.75rem', fontWeight: '700', color: '#86868b', textTransform: 'uppercase' }}>Verification Status</label>
-                                <div style={{ color: '#10b981', fontWeight: '700', display: 'flex', alignItems: 'center', gap: '8px' }}>
-                                    <span style={{ width: '8px', height: '8px', background: '#10b981', borderRadius: '50%' }}></span>
-                                    Ready for NGO Handshake
-                                </div>
-                            </div>
+                <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(300px, 1fr))', gap: '24px' }}>
+                    <div className="apple-card hover-lift" style={{ padding: '32px', background: '#f0fdf4', border: 'none' }}>
+                        <div style={{ fontSize: '1.2rem', fontWeight: '800', color: '#10b981', marginBottom: '16px' }}>PLANET IMPACT</div>
+                        <div style={{ fontSize: '2.5rem', fontWeight: '800', color: '#166534' }}>{user?.co2Saved}kg CO₂</div>
+                        <div style={{ height: '6px', background: 'rgba(22, 101, 52, 0.1)', borderRadius: '3px', margin: '20px 0' }}>
+                            <div style={{ width: '75%', height: '100%', background: '#10b981', borderRadius: '3px' }}></div>
                         </div>
+                        <p style={{ fontSize: '0.9rem', color: '#166534', fontWeight: '600' }}>Equivalent to 4 campus trees planted</p>
+                    </div>
 
-                        <button
-                            className="btn-apple"
-                            style={{ background: '#f5f5f7', color: '#ef4444', marginTop: '40px', width: '100%', fontWeight: '600' }}
-                            onClick={() => setActivePass(null)}
-                        >
-                            Cancel Pass & Clear PIN
-                        </button>
+                    <div className="apple-card hover-lift" style={{ padding: '32px', background: '#fff7ed', border: 'none' }}>
+                        <div style={{ fontSize: '1.2rem', fontWeight: '800', color: '#f97316', marginBottom: '16px' }}>KARMA WALLET</div>
+                        <div style={{ fontSize: '2.5rem', fontWeight: '800', color: '#9a3412' }}>₵{user?.karmaCoins}</div>
+                        <button className="btn-apple" onClick={() => navigate('/redeem')} style={{ marginTop: '20px', background: '#f97316', padding: '10px 20px', fontSize: '0.9rem' }}>Redeem Coins</button>
+                    </div>
+
+                    <div className="apple-card hover-lift" style={{ padding: '32px', background: '#eef2ff', border: 'none' }}>
+                        <div style={{ fontSize: '1.2rem', fontWeight: '800', color: '#6366f1', marginBottom: '16px' }}>CAMPUS RANK</div>
+                        <div style={{ fontSize: '2.5rem', fontWeight: '800', color: '#3730a3' }}>Top 1%</div>
+                        <p style={{ marginTop: '20px', fontWeight: '700', color: '#3730a3' }}>Eco-Champion Elite Tier</p>
+                    </div>
+                </div>
+            </div>
+
+            {/* Quick Actions Card Row */}
+            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: '24px', marginBottom: '80px' }}>
+                <div onClick={() => openWizard('thrift')} className="apple-card hover-lift" style={{ padding: '40px', background: '#1d1d1f', color: 'white', textAlign: 'center', cursor: 'pointer' }}>
+                    <div style={{ fontSize: '3rem', marginBottom: '16px' }}>🛍️</div>
+                    <h3 style={{ fontSize: '1.5rem', fontWeight: '800' }}>Bazaar Thrift</h3>
+                    <p style={{ opacity: 0.6, marginTop: '8px' }}>List your item for sale in the peer-to-peer bazaar.</p>
+                </div>
+                <div onClick={() => openWizard('flash')} className="apple-card hover-lift" style={{ padding: '40px', background: '#0071e3', color: 'white', textAlign: 'center', cursor: 'pointer' }}>
+                    <div style={{ fontSize: '3rem', marginBottom: '16px' }}>⚡</div>
+                    <h3 style={{ fontSize: '1.5rem', fontWeight: '800' }}>Flash Return</h3>
+                    <p style={{ opacity: 0.8, marginTop: '8px' }}>Recover cash instantly for items under ₹5,000.</p>
+                </div>
+                <div onClick={() => openWizard('donate')} className="apple-card hover-lift" style={{ padding: '40px', background: '#10b981', color: 'white', textAlign: 'center', cursor: 'pointer' }}>
+                    <div style={{ fontSize: '3rem', marginBottom: '16px' }}>🤝</div>
+                    <h3 style={{ fontSize: '1.5rem', fontWeight: '800' }}>Donate / Karma</h3>
+                    <p style={{ opacity: 0.8, marginTop: '8px' }}>Give directly to NGO missions for Karma Coins.</p>
+                </div>
+            </div>
+
+            {/* SECTION 1: FLASH RETURNS (Fixed Grid Layout) */}
+            <div style={{ marginBottom: '80px' }}>
+                <div style={{ display: 'flex', alignItems: 'center', gap: '16px', marginBottom: '40px' }}>
+                    <div style={{ background: '#ff3b30', color: 'white', padding: '12px', borderRadius: '12px', fontSize: '1.5rem' }}>⚡</div>
+                    <div>
+                        <h2 style={{ fontSize: '2.5rem', fontWeight: '800', letterSpacing: '-0.04em', margin: 0 }}>Flash Deals.</h2>
+                        <p style={{ color: '#86868b', fontSize: '1.1rem' }}>High-urgency items departing campus soon. Verified by Admin.</p>
+                    </div>
+                </div>
+
+                {flashItems.length === 0 ? (
+                    <div className="apple-card" style={{ padding: '60px', textAlign: 'center', opacity: 0.6, background: '#fff5f5' }}>
+                        <p>No active flash deals right now. Check back later!</p>
                     </div>
                 ) : (
-                    <div className="apple-card" style={{ textAlign: 'center', padding: '80px 40px', borderRadius: '32px' }}>
-                        <div style={{ fontSize: '5rem', marginBottom: '32px' }}>🔑</div>
-                        <h3 style={{ fontSize: '1.5rem', fontWeight: '700' }}>No Active Passes</h3>
-                        <p style={{ color: '#86868b', marginTop: '16px', marginBottom: '40px', fontSize: '1.1rem' }}>
-                            Generate a pickup code by list items in Flash Return or donating through Good Karma wishlists.
-                        </p>
-                        <button className="btn-apple" style={{ width: '100%' }} onClick={() => setActiveTab('dashboard')}>Go to Dashboard</button>
+                    <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: '32px' }}>
+                        {flashItems.map(item => (
+                            <div key={item.id} className="market-card apple-card" style={{ padding: 0, display: 'flex', flexDirection: 'column', height: '100%', overflow: 'hidden' }}>
+                                {/* Locked Image Container */}
+                                <div style={{ width: '100%', height: '240px', position: 'relative' }}>
+                                    <img src={item.image} alt={item.title} style={{ width: '100%', height: '100%', objectFit: 'cover' }} />
+                                    <div style={{ position: 'absolute', bottom: '12px', left: '12px' }}>
+                                        <div style={{ background: '#ff3b30', color: 'white', padding: '4px 10px', borderRadius: '8px', fontSize: '0.8rem', fontWeight: '700' }}>
+                                            ⏱️ {calculateTimeLeft(item.returnDeadline)}
+                                        </div>
+                                    </div>
+                                    <div style={{ position: 'absolute', bottom: '12px', right: '12px', background: 'rgba(255,255,255,0.9)', padding: '4px 10px', borderRadius: '8px', fontWeight: '800' }}>
+                                        ₹{item.price.toLocaleString()}
+                                    </div>
+                                </div>
+                                {/* Content Container aligned perfectly */}
+                                <div style={{ padding: '24px', flex: 1, display: 'flex', flexDirection: 'column' }}>
+                                    <h3 style={{ margin: '0 0 8px 0', fontSize: '1.2rem', fontWeight: '800' }}>{item.title}</h3>
+                                    <p style={{ fontSize: '0.85rem', color: '#86868b', marginBottom: '20px' }}>Admin Verified Receipt ✓</p>
+
+                                    {/* Auto-margin pushes the button to the absolute bottom */}
+                                    <div style={{ marginTop: 'auto' }}>
+                                        <button className="btn-apple" onClick={() => addToCart(item)} style={{ width: '100%', padding: '16px', fontWeight: '800', background: '#ff3b30' }}>
+                                            Snag Deal
+                                        </button>
+                                    </div>
+                                </div>
+                            </div>
+                        ))}
                     </div>
                 )}
             </div>
-        );
-    }
 
-    return (
-        <div className="animate-fade-in" style={{ padding: '24px 40px' }}>
-            {/* HERO BANNER FOR ACTIVE PASS */}
-            {activePass && (
-                <div className="apple-card animate-fade-in" style={{
-                    marginBottom: '40px',
-                    padding: '24px 32px',
-                    background: 'linear-gradient(135deg, #f5f3ff 0%, #ede9fe 100%)',
-                    display: 'flex',
-                    justifyContent: 'space-between',
-                    alignItems: 'center',
-                    border: '1px solid #ddd6fe',
-                    cursor: 'pointer',
-                    borderRadius: '24px'
-                }} onClick={() => setActiveTab('otp')}>
+            {/* SECTION 2: BAZAAR THRIFT (Fixed Grid Layout) */}
+            <div>
+                <div style={{ display: 'flex', alignItems: 'center', gap: '16px', marginBottom: '40px' }}>
+                    <div style={{ background: '#0071e3', color: 'white', padding: '12px', borderRadius: '12px', fontSize: '1.5rem' }}>🛍️</div>
                     <div>
-                        <h3 style={{ margin: 0, color: '#5b21b6', fontSize: '1.3rem' }}>🔐 Active PIN: {activePass.pin}</h3>
-                        <p style={{ margin: '6px 0 0 0', fontSize: '1rem', opacity: 0.8 }}>Handover {activePass.item} at {activePass.node}.</p>
-                    </div>
-                    <div style={{ background: '#5b21b6', color: 'white', width: '40px', height: '40px', borderRadius: '50%', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: '1.2rem' }}>
-                        ❯
+                        <h2 style={{ fontSize: '2.5rem', fontWeight: '800', letterSpacing: '-0.04em', margin: 0 }}>Bazaar Thrift.</h2>
+                        <p style={{ color: '#86868b', fontSize: '1.1rem' }}>Standard peer-to-peer marketplace items.</p>
                     </div>
                 </div>
-            )}
 
-            <header style={{ marginBottom: '48px' }}>
-                <h1 style={{ fontSize: '2.5rem', fontWeight: '800', letterSpacing: '-0.04em', marginBottom: '8px' }}>
-                    Hello, {user.name} 👋
-                </h1>
-                <p style={{ color: 'var(--text-muted)', fontSize: '1.2rem' }}>Welcome to your CampusCycle hub.</p>
-            </header>
+                {thriftItems.length === 0 ? (
+                    <div className="apple-card" style={{ padding: '60px', textAlign: 'center', opacity: 0.6 }}>
+                        <p>Marketplace is quiet. List something to see it here!</p>
+                    </div>
+                ) : (
+                    <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: '32px' }}>
+                        {thriftItems.map(item => (
+                            <div key={item.id} className="market-card apple-card" style={{ padding: 0, display: 'flex', flexDirection: 'column', height: '100%', overflow: 'hidden' }}>
+                                {/* Locked Image Container */}
+                                <div style={{ width: '100%', height: '240px', position: 'relative' }}>
+                                    <img src={item.image} alt={item.title} style={{ width: '100%', height: '100%', objectFit: 'cover' }} />
+                                    <div style={{ position: 'absolute', bottom: '12px', right: '12px', background: 'rgba(255,255,255,0.9)', padding: '4px 10px', borderRadius: '8px', fontWeight: '800' }}>
+                                        ₹{item.price.toLocaleString()}
+                                    </div>
+                                </div>
+                                {/* Content Container aligned perfectly */}
+                                <div style={{ padding: '24px', flex: 1, display: 'flex', flexDirection: 'column' }}>
+                                    <h3 style={{ margin: '0 0 8px 0', fontSize: '1.2rem', fontWeight: '800' }}>{item.title}</h3>
+                                    <p style={{ fontSize: '0.85rem', color: '#86868b', marginBottom: '20px' }}>Condition: {item.condition}</p>
 
-            {/* Wallet Pill */}
-            <div className="wallet-pill" style={{ margin: '0 0 48px 0', maxWidth: '100%' }}>
-                <div className="pill-side">
-                    <div style={{ display: 'flex', gap: '8px', alignItems: 'center' }}>
-                        <span style={{ fontSize: '1.2rem' }}>₹</span>
-                        <span className="pill-value">{user.walletCash.toLocaleString()}</span>
+                                    {/* Auto-margin pushes the button to the absolute bottom */}
+                                    <div style={{ marginTop: 'auto' }}>
+                                        <button className="btn-apple" onClick={() => addToCart(item)} style={{ width: '100%', padding: '16px', fontWeight: '800' }}>
+                                            Add to Bag
+                                        </button>
+                                    </div>
+                                </div>
+                            </div>
+                        ))}
                     </div>
-                    <button className="pill-btn">Withdraw</button>
-                </div>
-                <div className="pill-side">
-                    <div style={{ display: 'flex', gap: '8px', alignItems: 'center' }}>
-                        <span style={{ fontSize: '1.2rem' }}>₵</span>
-                        <span className="pill-value">{user.walletCoins}</span>
-                    </div>
-                    <button className="pill-btn" onClick={() => setActiveTab('redeem')}>Redeem</button>
-                </div>
+                )}
             </div>
 
-            {/* Hero Section */}
-            <section className="hero-section" style={{ padding: 0, marginBottom: '48px' }}>
-                <div className="impact-card" style={{ padding: '40px' }}>
-                    <div className="ring-container">
-                        <svg viewBox="0 0 36 36" className="circular-chart">
-                            <path className="circle-bg"
-                                d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831"
-                                fill="none" stroke="#eee" strokeWidth="3"
-                            />
-                            <path className="circle"
-                                strokeDasharray={`${(user.co2Saved / 20) * 100}, 100`}
-                                d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831"
-                                fill="none" stroke="var(--zone-c)" strokeWidth="3" strokeLinecap="round"
-                            />
-                            <text x="18" y="20.35" className="percentage"
-                                style={{ fontSize: '8px', textAnchor: 'middle', fill: 'var(--text)', fontWeight: '700' }}>
-                                {user.co2Saved}kg
-                            </text>
-                        </svg>
-                    </div>
-                    <div className="impact-stats">
-                        <div className="stat-row">
-                            <span className="stat-num">₹{user.recoveredMoney.toLocaleString()}</span>
-                            <span className="stat-desc">Cash Recovered</span>
-                        </div>
-                        <div className="stat-row">
-                            <span className="stat-num">#{user.campusRank}</span>
-                            <span className="stat-desc">Campus Rank</span>
-                        </div>
-                        <button className="btn-apple btn-boost" style={{ padding: '12px 24px' }} onClick={() => setActiveTab('zone-c')}>
-                            Boost Your Rank
-                        </button>
-                    </div>
-                </div>
-            </section>
-
-            {/* Smart Action Grid */}
-            <div className="action-grid" style={{ padding: 0 }}>
-                <div className="apple-card action-card" onClick={() => setActiveTab('orders')}>
-                    <span className="action-icon">📦</span>
-                    <span className="action-title">Return an Order</span>
-                </div>
-                <div className="apple-card action-card" onClick={() => setIsSellWizardOpen(true)}>
-                    <span className="action-icon">✨</span>
-                    <span className="action-title">Sell / Declutter</span>
-                </div>
-
-                <div className="apple-card action-card" onClick={() => setActiveTab('zone-a')}>
-                    <span className="action-icon">⚡</span>
-                    <span className="action-title">Shop Flash Deals</span>
-                </div>
-                <div className="apple-card action-card" onClick={() => setActiveTab('zone-b')}>
-                    <span className="action-icon">🛍️</span>
-                    <span className="action-title">Campus Bazaar</span>
-                </div>
-            </div>
-
-            <SmartSellWizard
-                isOpen={isSellWizardOpen}
-                onClose={() => setIsSellWizardOpen(false)}
-            />
+            {isSellWizardOpen && <SmartSellWizard initialPath={wizardPath} onClose={() => setIsSellWizardOpen(false)} />}
+            <CartDrawer isOpen={isCartOpen} onClose={() => setIsCartOpen(false)} cart={cart} setCart={setCart} />
         </div>
     );
 };

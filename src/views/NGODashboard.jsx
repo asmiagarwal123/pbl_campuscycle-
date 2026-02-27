@@ -1,469 +1,265 @@
-import React, { useState, useEffect } from 'react';
-import {
-    LayoutDashboard, FileText, Settings, Users,
-    Truck, Package, PlusCircle, Trash2, Download,
-    Award, CheckCircle, Navigation, Map as MapIcon,
-    ChevronRight, Briefcase, Heart, Filter, X, Loader2, AlertTriangle
-} from 'lucide-react';
+import React, { useState } from 'react';
+import { useAppContext } from '../context/AppContext';
+import InterventionHub from '../components/InterventionHub';
 
-import '../App.css';
+// --- Re-designed NGO Layout Modules ---
 
-// -------------------------------------------------------------------------
-// REUSABLE COMPONENTS
-// -------------------------------------------------------------------------
+const DashboardHome = ({ totalDonations, activeMissions, fuelSaved, orders, items }) => (
+    <div className="animate-fade-in">
+        <header style={{ marginBottom: '48px' }}>
+            <h1 style={{ fontSize: '3.5rem', fontWeight: '800', letterSpacing: '-0.05em', marginBottom: '12px' }}>Operational Hub.</h1>
+            <p style={{ color: '#86868b', fontSize: '1.4rem' }}>Unified logistics and mission oversight for the campus.</p>
+        </header>
 
-const Loader = () => <Loader2 size={18} className="animate-spin" />;
+        {/* SIDE-BY-SIDE MAIN GRID */}
+        <div style={{ display: 'grid', gridTemplateColumns: 'minmax(0, 2fr) minmax(0, 1fr)', gap: '40px', alignItems: 'start' }}>
 
-const SuccessToast = ({ message }) => (
-    <div className="toast-container success animate-slide-in">
-        <div className="toast-content">
-            <CheckCircle size={18} />
-            <span>{message}</span>
+            {/* LEFT: Activity & Stats */}
+            <div style={{ display: 'flex', flexDirection: 'column', gap: '40px' }}>
+                {/* Stats Row */}
+                <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr 1fr', gap: '24px' }}>
+                    <div className="apple-card" style={{ padding: '32px', border: 'none', background: '#f0fdf4' }}>
+                        <div style={{ fontSize: '2.5rem', marginBottom: '12px' }}>📦</div>
+                        <div style={{ fontSize: '2rem', fontWeight: '800', color: '#15803d' }}>{totalDonations}</div>
+                        <div className="label" style={{ color: '#166534', margin: 0 }}>Items Collected</div>
+                    </div>
+                    <div className="apple-card" style={{ padding: '32px', border: 'none', background: '#eef2ff' }}>
+                        <div style={{ fontSize: '2.5rem', marginBottom: '12px' }}>🚀</div>
+                        <div style={{ fontSize: '2rem', fontWeight: '800', color: '#4338ca' }}>{activeMissions}</div>
+                        <div className="label" style={{ color: '#3730a3', margin: 0 }}>Active Needs</div>
+                    </div>
+                    <div className="apple-card" style={{ padding: '32px', border: 'none', background: '#fff7ed' }}>
+                        <div style={{ fontSize: '2.5rem', marginBottom: '12px' }}>⛽</div>
+                        <div style={{ fontSize: '2rem', fontWeight: '800', color: '#c2410c' }}>{fuelSaved}km</div>
+                        <div className="label" style={{ color: '#9a3412', margin: 0 }}>CO₂ Mitigation</div>
+                    </div>
+                </div>
+
+                {/* Logistics Table */}
+                <div className="apple-card" style={{ padding: '0', border: 'none', boxShadow: 'var(--shadow-premium)', overflow: 'hidden' }}>
+                    <div style={{ padding: '24px 32px', borderBottom: '1px solid #f2f2f7', background: 'white' }}>
+                        <h3 style={{ margin: 0, fontSize: '1.4rem', fontWeight: '800' }}>Live Logbook</h3>
+                    </div>
+                    <div style={{ overflowX: 'auto' }}>
+                        <table style={{ width: '100%', borderCollapse: 'collapse', textAlign: 'left' }}>
+                            <thead style={{ background: '#fbfbfd' }}>
+                                <tr>
+                                    <th style={{ padding: '20px 32px', fontSize: '0.8rem', color: '#86868b', textTransform: 'uppercase' }}>Token</th>
+                                    <th style={{ padding: '20px 32px', fontSize: '0.8rem', color: '#86868b', textTransform: 'uppercase' }}>Item</th>
+                                    <th style={{ padding: '20px 32px', fontSize: '0.8rem', color: '#86868b', textTransform: 'uppercase' }}>Status</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {orders.slice().reverse().slice(0, 6).map(order => {
+                                    const item = items.find(i => i.id === order.itemId);
+                                    return (
+                                        <tr key={order.id} style={{ borderBottom: '1px solid #f2f2f7' }}>
+                                            <td style={{ padding: '20px 32px', fontFamily: 'monospace', color: '#86868b' }}>#{order.id.slice(-6).toUpperCase()}</td>
+                                            <td style={{ padding: '20px 32px', fontWeight: '700' }}>{item?.title || 'Unknown Item'}</td>
+                                            <td style={{ padding: '20px 32px' }}>
+                                                <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+                                                    <div style={{ width: '8px', height: '8px', borderRadius: '50%', background: order.status === 'COMPLETED' ? '#10b981' : '#f59e0b' }}></div>
+                                                    <span style={{ fontWeight: '700', fontSize: '0.9rem' }}>{order.status}</span>
+                                                </div>
+                                            </td>
+                                        </tr>
+                                    );
+                                })}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            {/* RIGHT: Quick Controls & Alert Card */}
+            <div style={{ display: 'flex', flexDirection: 'column', gap: '32px' }}>
+                <div className="apple-card" style={{ padding: '40px', background: '#1d1d1f', color: 'white', border: 'none' }}>
+                    <div style={{ fontSize: '2.5rem', marginBottom: '16px' }}>⚡</div>
+                    <h3 style={{ fontSize: '1.5rem', fontWeight: '800', marginBottom: '12px' }}>Verify Batch</h3>
+                    <p style={{ opacity: 0.7, marginBottom: '24px' }}>Found a student with a PIN? Verify the transaction instantly.</p>
+                    <button className="btn-apple" style={{ background: 'white', color: 'black', width: '100%' }}>Launch Scanner</button>
+                </div>
+
+                <div className="apple-card" style={{ padding: '32px', border: '1px solid #f2f2f7', background: 'white' }}>
+                    <h4 style={{ margin: '0 0 16px 0', fontSize: '1.1rem', fontWeight: '800' }}>NGO Profile</h4>
+                    <div style={{ display: 'flex', alignItems: 'center', gap: '16px', marginBottom: '24px' }}>
+                        <div style={{ width: '48px', height: '48px', borderRadius: '12px', background: '#34c759', display: 'flex', alignItems: 'center', justifyContent: 'center', color: 'white', fontWeight: '800' }}>SF</div>
+                        <div>
+                            <div style={{ fontWeight: '800' }}>Sunshine Foundation</div>
+                            <div style={{ fontSize: '0.8rem', color: '#10b981', fontWeight: '700' }}>✓ VERIFIED PARTNER</div>
+                        </div>
+                    </div>
+                    <div style={{ borderTop: '1px solid #f2f2f7', paddingTop: '20px' }}>
+                        <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: '8px' }}>
+                            <span style={{ fontSize: '0.9rem', color: '#86868b' }}>Reputation</span>
+                            <span style={{ fontWeight: '800' }}>4.9/5.0</span>
+                        </div>
+                        <div style={{ display: 'flex', justifyContent: 'space-between' }}>
+                            <span style={{ fontSize: '0.9rem', color: '#86868b' }}>Response Time</span>
+                            <span style={{ fontWeight: '800' }}>&lt; 15 mins</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
         </div>
     </div>
 );
 
-const ViewWrapper = ({ children }) => (
-    <div className="animate-fade-in" style={{ width: '100%' }}>
-        {children}
+const MissionsView = ({ missions, user, setIsCreateModalOpen }) => (
+    <div className="animate-fade-in">
+        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-end', marginBottom: '56px' }}>
+            <div>
+                <h1 style={{ fontSize: '3.5rem', fontWeight: '800', letterSpacing: '-0.05em', marginBottom: '12px' }}>Needs & Missions.</h1>
+                <p style={{ color: '#86868b', fontSize: '1.4rem' }}>Broadcast your requirements to the campus student body.</p>
+            </div>
+            <button className="btn-apple" style={{ background: '#1d1d1f' }} onClick={() => setIsCreateModalOpen(true)}>+ New Campaign</button>
+        </div>
+
+        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(400px, 1fr))', gap: '32px' }}>
+            {missions.filter(m => m.ngoName === user.name).map(m => (
+                <div key={m.id} className="market-card" style={{ padding: '48px', background: 'white', border: 'none', boxShadow: 'var(--shadow-premium)' }}>
+                    <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: '32px' }}>
+                        <div className="glass-badge" style={{ background: m.status === 'ACTIVE' ? '#f0fdf4' : '#fff7ed', color: m.status === 'ACTIVE' ? '#15803d' : '#c2410c' }}>
+                            {m.status.replace('_', ' ')}
+                        </div>
+                        <div style={{ fontWeight: '800', color: '#86868b' }}>TARGET: {m.target} ITEMS</div>
+                    </div>
+
+                    <h3 style={{ fontSize: '2rem', fontWeight: '800', marginBottom: '20px' }}>{m.title}</h3>
+
+                    <div style={{ marginBottom: '32px' }}>
+                        <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: '12px' }}>
+                            <span style={{ fontWeight: '800' }}>Progress</span>
+                            <span style={{ fontWeight: '800', color: '#10b981' }}>{m.collected} / {m.target}</span>
+                        </div>
+                        <div style={{ height: '12px', background: '#f5f5f7', borderRadius: '6px', overflow: 'hidden' }}>
+                            <div style={{
+                                width: `${Math.min(100, (m.collected / m.target) * 100)}%`,
+                                height: '100%',
+                                background: 'linear-gradient(90deg, #10b981, #34d399)'
+                            }}></div>
+                        </div>
+                    </div>
+
+                    <button className="btn-apple" style={{ width: '100%', background: '#f5f5f7', color: 'black', border: '1px solid #eee' }}>View Specific Inventory</button>
+                </div>
+            ))}
+        </div>
     </div>
 );
 
-// -------------------------------------------------------------------------
-// MAIN NGO DASHBOARD (v5.1 MASTER)
-// -------------------------------------------------------------------------
+const NGODashboard = ({ currentView }) => {
+    const { missions, createMission, user, orders, items } = useAppContext();
+    
+    const [isCreateModalOpen, setIsCreateModalOpen] = useState(false);
+    const [modalStep, setModalStep] = useState(1); // Added Step state for the smooth transition
 
-const NGODashboard = ({ campaigns, setCampaigns, showToast, currentView, setCurrentView }) => {
-    // -------------------------------------------------------------------------
-    // 1. STATE & DERIVED VALUES
-    // -------------------------------------------------------------------------
-    const [manageType, setManageType] = useState('goods');
-    const [isOptimizing, setIsOptimizing] = useState(false);
-    const [optSuccess, setOptSuccess] = useState(false);
-    const [isDownloading, setIsDownloading] = useState(null);
-    const [fuelSaved, setFuelSaved] = useState(12500);
+    const [title, setTitle] = useState('');
+    const [target, setTarget] = useState(100);
 
-    // Modals
-    const [createModal, setCreateModal] = useState(false);
-    const [isCreating, setIsCreating] = useState(false);
-
-    const [deleteModal, setDeleteModal] = useState({ open: false, id: null });
-    const [isDeleting, setIsDeleting] = useState(false);
-
-    const [certModal, setCertModal] = useState({ open: false, donor: null });
-    const [isSendingCert, setIsSendingCert] = useState(false);
-    const [sentCerts, setSentCerts] = useState(() => {
-        const saved = localStorage.getItem('ngo_sent_certs');
-        return saved ? JSON.parse(saved) : {};
-    });
-
-    // New Campaign Form
-    const [newMission, setNewMission] = useState({ title: '', category: 'Clothing', target: 50, urgency: 'Medium' });
-
-    // Sync certs to localStorage
-    useEffect(() => {
-        localStorage.setItem('ngo_sent_certs', JSON.stringify(sentCerts));
-    }, [sentCerts]);
-
-    const filteredCampaigns = campaigns.filter(c =>
-        manageType === 'goods' ? c.type === 'NGO' : c.type === 'VOLUNTEER'
-    );
-
-    // -------------------------------------------------------------------------
-    // 2. LOGIC HANDLERS (With "Thinking" States)
-    // -------------------------------------------------------------------------
-
-    const triggerSync = () => {
-        // Master storage event for real-time updates across tabs
-        window.dispatchEvent(new Event("storage"));
+    const handleCreate = (e) => {
+        e.preventDefault();
+        createMission({ title, target, ngoName: user.name, urgency: 'High' });
+        // Transition to the success screen instead of using an alert
+        setModalStep(2); 
     };
 
-    // Optimize Route
-    const handleOptimize = () => {
-        setIsOptimizing(true);
-        setOptSuccess(false);
+    const handleCloseModal = () => {
+        setIsCreateModalOpen(false);
+        // Reset the form silently after the modal fades out
         setTimeout(() => {
-            setIsOptimizing(false);
-            setOptSuccess(true);
-            setFuelSaved(prev => prev + 500);
-            showToast("Route Optimized: 3.2km saved.", "success");
-        }, 1500);
+            setModalStep(1);
+            setTitle('');
+            setTarget(100);
+        }, 300);
     };
 
-    // Manage Missions (CRUD)
-    const handleCreateSubmit = () => {
-        if (!newMission.title) return showToast("Mission title is required.", "error");
-
-        setIsCreating(true);
-        setTimeout(() => {
-            const camp = {
-                id: 'wish_' + Date.now(),
-                ngoName: 'Sunshine NGO',
-                category: newMission.title,
-                target: parseInt(newMission.target),
-                current: 0,
-                urgency: newMission.urgency,
-                type: manageType === 'goods' ? 'NGO' : 'VOLUNTEER',
-                address: 'Main Logistics Node'
-            };
-
-            setCampaigns(prev => {
-                const updated = [...prev, camp];
-                // Manual write & dispatch as backup to useLocalStorage
-                localStorage.setItem('campus_campaigns', JSON.stringify(updated));
-                return updated;
-            });
-
-            triggerSync();
-            setIsCreating(false);
-            setCreateModal(false);
-            setNewMission({ title: '', category: 'Clothing', target: 50, urgency: 'Medium' });
-            showToast("Mission published to Student Dashboard!", "success");
-        }, 1200);
-    };
-
-    const handleDelete = () => {
-        setIsDeleting(true);
-        setTimeout(() => {
-            setCampaigns(prev => {
-                const updated = prev.filter(c => c.id !== deleteModal.id);
-                localStorage.setItem('campus_campaigns', JSON.stringify(updated));
-                return updated;
-            });
-            triggerSync();
-            setIsDeleting(false);
-            setDeleteModal({ open: false, id: null });
-            showToast("Mission deleted successfully.", "success");
-        }, 800);
-    };
-
-    // Certificate Logic
-    const handleSendCert = () => {
-        setIsSendingCert(true);
-        setTimeout(() => {
-            setSentCerts(prev => ({ ...prev, [certModal.donor.id]: true }));
-
-            // Bridge: Notify student system
-            const bridge = JSON.parse(localStorage.getItem('student_notifications') || '[]');
-            localStorage.setItem('student_notifications', JSON.stringify([
-                ...bridge,
-                { type: 'CERTIFICATE', student: certModal.donor.name, date: new Date().toISOString() }
-            ]));
-            triggerSync();
-
-            setIsSendingCert(false);
-            setCertModal({ open: false, donor: null });
-            showToast(`Certificate sent to ${certModal.donor.name.split(' ')[0]} via College Mail.`, "success");
-        }, 2000);
-    };
-
-    // -------------------------------------------------------------------------
-    // 3. INTERNAL VIEWS
-    // -------------------------------------------------------------------------
-
-    const DashboardView = () => (
-        <ViewWrapper>
-            <h1 className="dash-title">Logistics Command</h1>
-            <p className="dash-subtitle">Cross-campus redistribution control unit.</p>
-
-            <div className="metrics-row">
-                <div className="metric-box apple-card">
-                    <div className="metric-icon" style={{ background: '#f5f3ff', color: '#7c3aed' }}><Package size={24} /></div>
-                    <div>
-                        <span className="metric-lbl">Batches Pending</span>
-                        <span className="metric-val">12</span>
-                    </div>
-                </div>
-                <div className="metric-box apple-card">
-                    <div className="metric-icon" style={{ background: '#f0fdf4', color: '#16a34a' }}><Navigation size={24} /></div>
-                    <div>
-                        <span className="metric-lbl">Total Fuel Saved (L)</span>
-                        <span className="metric-val">{fuelSaved.toLocaleString()}</span>
-                    </div>
-                </div>
-                <div className="metric-box apple-card">
-                    <div className="metric-icon" style={{ background: '#fffbeb', color: '#d97706' }}><Truck size={24} /></div>
-                    <div>
-                        <span className="metric-lbl">Active Nodes</span>
-                        <span className="metric-val">8 / 10</span>
-                    </div>
-                </div>
-            </div>
-
-            <div className="panel apple-card">
-                <div className="panel-header">
-                    <div className="flex-center gap-12">
-                        <MapIcon className="primary-txt" size={20} />
-                        <h3>Cluster Visualization</h3>
-                    </div>
-                    <button
-                        className={`btn-primary ${isOptimizing ? 'btn-loading' : ''}`}
-                        onClick={handleOptimize}
-                        disabled={isOptimizing}
-                    >
-                        {isOptimizing ? <><Loader /> Calculating...</> : 'Optimize Route'}
-                    </button>
-                </div>
-
-                <div className="map-viewport">
-                    <div className="map-grid"></div>
-
-                    {/* SVG Polyline Animation */}
-                    {(isOptimizing || optSuccess) && (
-                        <svg className="map-overlay">
-                            <polyline
-                                points="80,250 160,120 320,200 480,80"
-                                className={`svg-edge ${optSuccess ? 'edge-active' : 'edge-drawing'}`}
-                            />
-                        </svg>
-                    )}
-
-                    <div className="node pulse" style={{ top: '250px', left: '80px' }}>
-                        <div className="node-dot"></div>
-                        <span className="node-lbl">Hostel B</span>
-                    </div>
-                    <div className="node" style={{ top: '120px', left: '160px' }}>
-                        <div className="node-dot"></div>
-                        <span className="node-lbl">Library</span>
-                    </div>
-                    <div className="node pulse" style={{ top: '200px', left: '320px' }}>
-                        <div className="node-dot"></div>
-                        <span className="node-lbl">Admin Bloc</span>
-                    </div>
-                    <div className="node" style={{ top: '80px', left: '480px' }}>
-                        <div className="node-dot"></div>
-                        <span className="node-lbl">Hostel D</span>
-                    </div>
-                </div>
-            </div>
-        </ViewWrapper>
-    );
-
-    const NeedsView = () => (
-        <ViewWrapper>
-            <div className="flex-between m-bottom-32">
-                <div>
-                    <h1 className="dash-title">Manage Missions</h1>
-                    <p className="dash-subtitle">Broadcast real-time needs to students.</p>
-                </div>
-                <button className="btn-primary" onClick={() => setCreateModal(true)}>
-                    <PlusCircle size={18} /> Create Mission
-                </button>
-            </div>
-
-            <div className="tab-switcher">
-                <button className={`tab-btn ${manageType === 'goods' ? 'active' : ''}`} onClick={() => setManageType('goods')}>Goods Transfer</button>
-                <button className={`tab-btn ${manageType === 'volunteers' ? 'active' : ''}`} onClick={() => setManageType('volunteers')}>Staffing Needs</button>
-            </div>
-
-            <div className="needs-grid">
-                {filteredCampaigns.length === 0 ? (
-                    <div className="empty-state apple-card">
-                        <span>📭</span>
-                        <p>No active {manageType} missions.</p>
-                    </div>
-                ) : (
-                    filteredCampaigns.map(camp => (
-                        <div key={camp.id} className="campaign-card apple-card">
-                            <div className="card-top">
-                                <span className={`badge-urgency ${camp.urgency.toLowerCase()}`}>{camp.urgency} Priority</span>
-                                <button className="trash-btn" onClick={() => setDeleteModal({ open: true, id: camp.id })}>
-                                    <Trash2 size={16} />
-                                </button>
-                            </div>
-                            <h3 className="card-lbl">{camp.category}</h3>
-                            <p className="card-ngo">Sunshine Foundation • {camp.type === 'NGO' ? 'Units' : 'Volunteers'}</p>
-
-                            <div className="progress-wrap">
-                                <div className="progress-bar">
-                                    <div className="progress-fill" style={{ width: `${(camp.current / camp.target) * 100}%` }}></div>
-                                </div>
-                                <div className="progress-details">
-                                    <span>{camp.current} / {camp.target} Collected</span>
-                                    <span>{Math.round((camp.current / camp.target) * 100)}%</span>
-                                </div>
-                            </div>
-                        </div>
-                    ))
-                )}
-            </div>
-        </ViewWrapper>
-    );
-
-    const DonorsView = () => (
-        <ViewWrapper>
-            <h1 className="dash-title">Donor Command Center</h1>
-            <p className="dash-subtitle">Analytics and certification for Top Donors.</p>
-
-            <div className="donor-grid">
-                {[
-                    { id: 1, name: 'Aaryan Sharma', karma: 1250, rank: 'Elite' },
-                    { id: 2, name: 'Nikita Gupta', karma: 980, rank: 'Pioneer' },
-                    { id: 3, name: 'Sagar Mehta', karma: 740, rank: 'Supporter' }
-                ].map(donor => (
-                    <div key={donor.id} className="donor-card apple-card">
-                        <div className="donor-initials">{donor.name[0]}</div>
-                        <h3 className="donor-name">{donor.name}</h3>
-                        <span className="donor-rank">{donor.rank} Member</span>
-
-                        <div className="donor-stats">
-                            <div className="d-stat">
-                                <span className="d-val">{donor.karma}</span>
-                                <span className="d-lbl">Points</span>
-                            </div>
-                        </div>
-
-                        {sentCerts[donor.id] ? (
-                            <button className="btn-secondary" disabled>Sent ✅</button>
-                        ) : (
-                            <button className="btn-secondary" onClick={() => setCertModal({ open: true, donor })}>
-                                Send Certificate
-                            </button>
-                        )}
-                    </div>
-                ))}
-            </div>
-        </ViewWrapper>
-    );
-
-    // -------------------------------------------------------------------------
-    // 4. MAIN LAYOUT SHELL (The Industry Standard)
-    // -------------------------------------------------------------------------
+    const completedOrders = orders.filter(o => o.status === 'COMPLETED');
+    const totalDonations = items.filter(i => i.type === 'donate' && i.status === 'COMPLETED').length;
+    const fuelSaved = Math.max(0, (completedOrders.length - 1) * 5);
 
     return (
-        <div className="dashboard-container">
-
-            <aside className="sidebar">
-                <div className="sidebar-logo">
-                    <Heart size={32} fill="currentColor" />
-                    <h2 style={{ fontSize: '1.6rem', fontWeight: 800, margin: 0, letterSpacing: '-0.02em' }}>EcoLoop</h2>
-                </div>
-
-                <nav className="sidebar-nav">
-                    <button className={`nav-btn ${currentView === 'dashboard' ? 'active' : ''}`} onClick={() => setCurrentView('dashboard')}>
-                        <LayoutDashboard size={20} /> Statistics
-                    </button>
-                    <button className={`nav-btn ${currentView === 'audit' ? 'active' : ''}`} onClick={() => setCurrentView('audit')}>
-                        <FileText size={20} /> Digital Audit
-                    </button>
-                    <button className={`nav-btn ${currentView === 'needs' ? 'active' : ''}`} onClick={() => setCurrentView('needs')}>
-                        <Settings size={20} /> Manage Missions
-                    </button>
-                    <button className={`nav-btn ${currentView === 'donors' ? 'active' : ''}`} onClick={() => setCurrentView('donors')}>
-                        <Users size={20} /> Donor CRM
-                    </button>
-                </nav>
-
-                <div style={{ marginTop: 'auto', padding: '16px' }}>
-                    <div style={{ padding: '16px', background: '#f8fafc', borderRadius: '16px' }}>
-                        <span style={{ fontSize: '0.7rem', fontWeight: 800, color: '#94a3b8', textTransform: 'uppercase' }}>Current Session</span>
-                        <div style={{ fontWeight: 700, color: '#16a34a', display: 'flex', alignItems: 'center', gap: '8px', marginTop: '4px' }}>
-                            <CheckCircle size={14} /> Verified NGO Portal
-                        </div>
-                    </div>
-                </div>
-            </aside>
-
-            <main className="main-content">
-                {currentView === 'dashboard' && <DashboardView />}
-                {currentView === 'needs' && <NeedsView />}
-                {currentView === 'donors' && <DonorsView />}
-            </main>
-
-            {/* MODAL: CREATE MISSION */}
-            {createModal && (
-                <div className="overlay">
-                    <div className="modal-box animate-slide-up">
-                        <X className="close-btn" onClick={() => setCreateModal(false)} />
-                        <h2 className="dash-title" style={{ fontSize: '1.6rem' }}>Publish New Mission</h2>
-                        <p className="dash-subtitle" style={{ marginBottom: '32px' }}>This will be instantly visible to students.</p>
-
-                        <div className="field">
-                            <label className="label">Mission Title</label>
-                            <input
-                                className="inp"
-                                placeholder="e.g. Winter Blanket Drive"
-                                value={newMission.title}
-                                onChange={(e) => setNewMission({ ...newMission, title: e.target.value })}
-                            />
-                        </div>
-                        <div className="field">
-                            <label className="label">Urgency Level</label>
-                            <select className="inp" value={newMission.urgency} onChange={(e) => setNewMission({ ...newMission, urgency: e.target.value })}>
-                                <option>Medium</option>
-                                <option>High</option>
-                                <option>Critical</option>
-                            </select>
-                        </div>
-                        <div className="field">
-                            <label className="label">Target Units</label>
-                            <input
-                                className="inp"
-                                type="number"
-                                value={newMission.target}
-                                onChange={(e) => setNewMission({ ...newMission, target: e.target.value })}
-                            />
-                        </div>
-
-                        <button
-                            className={`btn-primary ${isCreating ? 'btn-loading' : ''}`}
-                            style={{ width: '100%', padding: '16px' }}
-                            disabled={isCreating}
-                            onClick={handleCreateSubmit}
-                        >
-                            {isCreating ? <><Loader /> Publishing...</> : 'Publish to Student Portal'}
-                        </button>
-                    </div>
-                </div>
+        <div style={{ padding: '0 40px 100px' }}>
+            {currentView === 'dashboard' && (
+                <DashboardHome
+                    totalDonations={totalDonations}
+                    activeMissions={missions.filter(m => m.status === 'ACTIVE').length}
+                    fuelSaved={fuelSaved}
+                    orders={orders}
+                    items={items}
+                />
             )}
+            {currentView === 'needs' && <MissionsView missions={missions} user={user} setIsCreateModalOpen={setIsCreateModalOpen} />}
+            {currentView === 'scanner' && <InterventionHub />}
 
-            {/* MODAL: DELETE CONFIRMATION */}
-            {deleteModal.open && (
-                <div className="overlay">
-                    <div className="modal-box animate-scale-in" style={{ padding: '32px', textAlign: 'center' }}>
-                        <div style={{ color: '#dc2626', marginBottom: '20px' }}><AlertTriangle size={48} style={{ margin: '0 auto' }} /></div>
-                        <h2 style={{ fontSize: '1.4rem', fontWeight: 800, marginBottom: '12px' }}>Are you absolutely sure?</h2>
-                        <p style={{ color: '#64748b', marginBottom: '32px' }}>This mission will be permanently removed from the Student Dashboard.</p>
+            {/* UPGRADED PREMIUM MODAL */}
+            {isCreateModalOpen && (
+                <div style={{
+                    position: 'fixed', inset: 0, background: 'rgba(0, 0, 0, 0.4)',
+                    backdropFilter: 'blur(8px)', zIndex: 9999, display: 'flex',
+                    alignItems: 'center', justifyContent: 'center', padding: '20px'
+                }}>
+                    <div className="animate-scale-in" style={{
+                        background: 'white', width: '100%', maxWidth: '500px',
+                        borderRadius: '28px', position: 'relative', overflow: 'hidden',
+                        boxShadow: '0 25px 50px -12px rgba(0,0,0,0.25)', padding: '48px'
+                    }}>
+                        {/* Fixed Absolute Close Button */}
+                        <button onClick={handleCloseModal} style={{
+                            position: 'absolute', top: '24px', right: '24px', width: '36px', height: '36px',
+                            borderRadius: '50%', background: '#f5f5f7', border: 'none', fontSize: '1.2rem',
+                            cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center',
+                            color: '#86868b', transition: 'all 0.2s'
+                        }}>✕</button>
 
-                        <div className="flex-center gap-12">
-                            <button className="btn-secondary" style={{ flex: 1 }} onClick={() => setDeleteModal({ open: false, id: null })}>Cancel</button>
-                            <button
-                                className="btn-primary"
-                                style={{ flex: 1, background: '#dc2626' }}
-                                onClick={handleDelete}
-                                disabled={isDeleting}
-                            >
-                                {isDeleting ? <Loader /> : 'Yes, Delete'}
-                            </button>
-                        </div>
-                    </div>
-                </div>
-            )}
+                        {/* STEP 1: Form Input */}
+                        {modalStep === 1 && (
+                            <form onSubmit={handleCreate} className="animate-fade-in">
+                                <h2 style={{ fontSize: '2.2rem', fontWeight: '800', letterSpacing: '-0.04em', marginBottom: '8px' }}>
+                                    Start Mission.
+                                </h2>
+                                <p style={{ color: '#86868b', fontSize: '1rem', marginBottom: '32px' }}>
+                                    Define what you need from the community.
+                                </p>
 
-            {/* MODAL: CERTIFICATE PREVIEW */}
-            {certModal.open && (
-                <div className="overlay">
-                    <div className="modal-box animate-slide-up">
-                        <X className="close-btn" onClick={() => setCertModal({ open: false, donor: null })} />
-                        <h2 className="dash-title" style={{ fontSize: '1.6rem' }}>Certificate Preview</h2>
-                        <p className="dash-subtitle" style={{ marginBottom: '32px' }}>Student email: {certModal.donor.name.split(' ')[0].toLowerCase()}@college.edu</p>
+                                <div style={{ display: 'flex', flexDirection: 'column', gap: '20px' }}>
+                                    <div>
+                                        <label style={{ display: 'block', fontSize: '0.9rem', fontWeight: '700', marginBottom: '8px' }}>Campaign Title</label>
+                                        <input style={{ width: '100%', padding: '16px', borderRadius: '12px', border: '1px solid #e2e8f0', background: '#f8fafc', fontSize: '1rem', outline: 'none' }}
+                                            placeholder="e.g. Old Coats for Local Shelter" required value={title} onChange={e => setTitle(e.target.value)} />
+                                    </div>
 
-                        <div className="cert-prev">
-                            <Award size={48} color="#0071e3" style={{ marginBottom: '20px' }} />
-                            <div style={{ textTransform: 'uppercase', fontStyle: 'italic', fontSize: '0.8rem', letterSpacing: '2px', color: '#64748b', marginBottom: '16px' }}>Award for Sustainability</div>
-                            <h3 style={{ fontSize: '1.8rem', fontWeight: 800, margin: '0 0 12px 0' }}>{certModal.donor.name}</h3>
-                            <p style={{ fontSize: '0.9rem', color: '#64748b' }}>Outstanding contribution to the campus circular economy through redistributed returns.</p>
-                            <div style={{ marginTop: '24px', borderTop: '1px solid #e2e8f0', paddingTop: '16px', fontSize: '0.7rem', color: '#94a3b8' }}>Verified Ecosystem Member • ID: EC-992-TX</div>
-                        </div>
+                                    <div>
+                                        <label style={{ display: 'block', fontSize: '0.9rem', fontWeight: '700', marginBottom: '8px' }}>Target Item Count</label>
+                                        <input style={{ width: '100%', padding: '16px', borderRadius: '12px', border: '1px solid #e2e8f0', background: '#f8fafc', fontSize: '1rem', outline: 'none' }}
+                                            type="number" required value={target} onChange={e => setTarget(e.target.value)} />
+                                    </div>
+                                </div>
 
-                        <button
-                            className={`btn-primary ${isSendingCert ? 'btn-loading' : ''}`}
-                            style={{ width: '100%', padding: '16px' }}
-                            onClick={handleSendCert}
-                            disabled={isSendingCert}
-                        >
-                            {isSendingCert ? <><Loader /> Sending...</> : 'Sign & Send to Student'}
-                        </button>
+                                <button type="submit" style={{ 
+                                    width: '100%', padding: '18px', borderRadius: '14px', background: '#10b981', 
+                                    color: 'white', fontSize: '1.1rem', fontWeight: '700', border: 'none', 
+                                    cursor: 'pointer', marginTop: '32px', boxShadow: '0 4px 12px rgba(16, 185, 129, 0.3)' 
+                                }}>
+                                    Initiate Mission
+                                </button>
+                            </form>
+                        )}
+
+                        {/* STEP 2: Smooth Success Animation */}
+                        {modalStep === 2 && (
+                            <div style={{ textAlign: 'center', padding: '20px 0' }} className="animate-fade-in">
+                                <div style={{ width: '80px', height: '80px', background: '#f0fdf4', color: '#10b981', borderRadius: '50%', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: '40px', margin: '0 auto 24px' }}>✓</div>
+                                <h2 style={{ fontSize: '2rem', fontWeight: '800', marginBottom: '12px' }}>Mission Initiated!</h2>
+                                <p style={{ color: '#86868b', fontSize: '1.1rem', marginBottom: '40px' }}>
+                                    Your mission has been sent to the Admin portal for verification. It will appear on the student marketplace once approved.
+                                </p>
+                                <button style={{ width: '100%', padding: '18px', borderRadius: '14px', background: '#f1f5f9', color: '#1e293b', fontSize: '1.1rem', fontWeight: '700', border: 'none', cursor: 'pointer' }} onClick={handleCloseModal}>
+                                    Done
+                                </button>
+                            </div>
+                        )}
                     </div>
                 </div>
             )}

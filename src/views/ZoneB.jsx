@@ -45,7 +45,10 @@ const ZoneB = ({ viewMode, onBuy }) => {
                                 <img src={item.image} alt={item.name} style={{ width: '100%', height: '100%', objectFit: 'cover' }} />
                             </div>
                             <div style={{ padding: '24px' }}>
-                                <h3 style={{ fontSize: '1.2rem', marginBottom: '8px' }}>{item.name}</h3>
+                                <div style={{ display: 'flex', alignItems: 'center', gap: '8px', marginBottom: '8px' }}>
+                                    <h3 style={{ fontSize: '1.2rem', margin: 0 }}>{item.name}</h3>
+                                    <span className="role-badge" style={{ fontSize: '0.6rem', background: '#dcfce7', color: '#15803d', fontWeight: '800' }}>PRE-LOVED</span>
+                                </div>
                                 <p style={{ color: '#86868b', fontSize: '0.9rem', marginBottom: '16px', height: '40px', overflow: 'hidden' }}>{item.description}</p>
                                 <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
                                     <span style={{ fontSize: '1.2rem', fontWeight: '700', color: 'var(--primary)' }}>🪙 {item.priceCoins}</span>

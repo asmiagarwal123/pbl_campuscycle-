@@ -1,46 +1,55 @@
-# EcoLoop: Professional Circular Logistics Platform (v5.1)
+# CampusCycle v6.0 🎓♻️
 
-**EcoLoop** is a high-performance, real-time circular economy engine designed for campus ecosystems. It intercepts e-commerce returns and redistributes them locally, connecting students, NGOs, and administrators through a synchronized, event-driven architecture.
+**The Hyper-Local Circular Economy Engine for SIT Hyderabad**
 
----
-
-## 🚀 Quick Start
-
-1.  **Navigate to Project**:
-    ```bash
-    cd c:\Users\asmi\Desktop\ugh
-    ```
-2.  **Start Dev Server**:
-    ```bash
-    npm run dev
-    ```
-3.  **Access**: Open `http://localhost:5173`. Use **Mobile View** for the Student Portal and **Desktop View** for the NGO/Admin Portals.
+CampusCycle v6.0 is a premium, enterprise-grade redistribution platform designed to facilitate a sustainable circular economy within the **Symbiosis Institute of Technology (SIT), Hyderabad**. It bridges the gap between students, NGOs, and administrators, providing a polished, high-velocity marketplace for pre-loved goods.
 
 ---
 
-## 🏛️ Core Modules
+## ✨ Silicon Valley Aesthetic
+The platform is designed with a **Silicon Valley "Funded Startup"** philosophy:
+- **Typography**: Powered by `Plus Jakarta Sans` for a modern, high-end feel.
+- **Glassmorphism**: Elegant translucent UI elements with refined depth.
+- **Micro-Animations**: Smooth scale transitions and hover effects.
+- **Visual Storytelling**: Contextually relevant, high-resolution imagery for all landing portals.
 
-### 1. 🎓 Student Portal (Eco-Loop)
-- **Zone A: Flash Return**: AI-verified resale with an interactive swipe interface.
-- **Zone B: Thrift Bazaar**: Peer-to-peer marketplace with a virtual "Karma Wallet."
-- **Zone C: Good Karma**: Direct donation bridge to local NGOs.
+## 🚀 Key Innovations
 
-### 2. 🏢 NGO Command Center (v5.1)
-- **Strict Grid Shell**: Industrial-standard 280px sidebar layout with zero layout shifts.
-- **Thinking UI**: Advanced loaders, progress states, and success toasts for all actions.
-- **Logistics Mapping**: SVG-animated route optimization and real-time fuel-saved tracking.
-- **Certificate Hub**: Digital issuance of sustainability awards to student donors.
+### 🛡️ Secure Student Handshake (SSO)
+Strict university gating using verified email domains (`.edu`, `.edu.in`, `sit`). No outside access, ensuring a trusted campus community.
 
-### 3. 🛡️ Admin & AI Inspection
-- **AI Inspector**: Simulation of visual integrity grading for returned items.
-- **Node Network**: Capacity monitoring for physical collection points across campus.
+### ⚡ Flash Return System
+A high-velocity liquidation channel for items under ₹5,000. Recoup value instantly with a 24-hour expiration cycle and admin vetting.
+
+### 🤝 NGO Mission Hub
+A collaborative platform where NGOs post "Missions" (e.g., "Winter Drive"). Students donate items to earn **Karma Coins** and verified **Volunteer Hours**.
+
+### ✨ Campus AI Assistant
+A global assistant that intelligently parses the campus inventory to find exactly what you need through natural language.
+
+---
+
+## 🛠️ Technology Stack
+
+- **Frontend Core**: `React.js` + `Vite`
+- **Logic Engine**: `React Context API` + `Custom Hooks`
+- **Persistence**: Hybrid `LocalStorage` sync for cross-tab persistence.
+- **Styling**: Vanilla CSS with premium design tokens and `Plus Jakarta Sans`.
+- **Logistics**: Secure 4-digit PIN verification system for all physical exchanges.
+
+## 🏁 Development Setup
+
+1. **Install Environment**:
+   ```bash
+   npm install
+   ```
+2. **Launch Portal**:
+   ```bash
+   npm run dev
+   ```
+3. **Select Portal**: Enter via the Student, NGO, or Admin portals on the landing page.
 
 ---
 
-## 🌉 The Technology Bridge
-- **Real-Time Sync**: Using `window.dispatchEvent` + `storage` events for zero-latency cross-tab updates.
-- **Thinking States**: Replaced all native alerts with professional loaders and toast notifications.
-- **Unshakeable Layout**: CSS Grid Shell locks the interface for a stable, premium feel.
-
----
-*© 2026 EcoLoop Logistics • Enterprise Circular Economy Solutions*
+## 🛡️ License
+Proprietary for the CampusCycle Ecosystem. Developed for the future of sustainable campus living.

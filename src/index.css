@@ -1,4 +1,5 @@
 :root {
+  --font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif, "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol";
   --primary: #0071e3;
   --primary-hover: #0077ed;
   --secondary: #86868b;
@@ -8,20 +9,31 @@
   --text: #1d1d1f;
   --text-muted: #86868b;
   --glass: rgba(255, 255, 255, 0.7);
-  --glass-border: rgba(0, 0, 0, 0.1);
-  --shadow: 0 4px 6px -1px rgb(0 0 0 / 0.1), 0 2px 4px -2px rgb(0 0 0 / 0.1);
-  --sidebar-width: 260px;
+  --glass-border: rgba(255, 255, 255, 0.4);
+  --glass-shadow: 0 8px 32px 0 rgba(31, 38, 135, 0.07);
+  --shadow-premium: 0 10px 40px -10px rgba(0, 0, 0, 0.1);
+  --shadow-hover: 0 20px 60px -15px rgba(0, 0, 0, 0.15);
+
+  --apple-blue: #0071e3;
+  --apple-green: #34c759;
+  --apple-red: #ff3b30;
+  --apple-indigo: #5856d6;
 
   --zone-a: #ff3b30;
   --zone-b: #007aff;
   --zone-c: #34c759;
+}
 
-  font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "SF Pro Icons", "Helvetica Neue", Helvetica, Arial, sans-serif;
+body {
+  margin: 0;
+  font-family: var(--font-family);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  background: var(--background);
+  color: var(--text);
   line-height: 1.47059;
   font-weight: 400;
   letter-spacing: -0.022em;
-  color: var(--text);
-  background-color: var(--background);
 }
 
 * {
@@ -43,19 +55,25 @@ body {
 
 .app-container {
   display: flex;
-  width: 100%;
+  width: 100vw;
+  height: 100vh;
+  /* Locks app to screen height */
+  overflow: hidden;
+  /* Prevents the whole page from scrolling */
+  background-color: var(--background);
 }
 
 /* Sidebar Restoration */
 .sidebar {
-  width: var(--sidebar-width);
+  width: 280px;
   height: 100vh;
-  background: var(--surface);
+  background: white;
   border-right: 1px solid var(--glass-border);
   display: flex;
   flex-direction: column;
-  position: sticky;
-  top: 0;
+  flex-shrink: 0;
+  /* Prevents sidebar from squishing */
+  padding: 32px 16px;
   z-index: 100;
 }
 
@@ -114,12 +132,12 @@ body {
 /* Main Content Restoration */
 .main-content {
   flex: 1;
+  height: 100vh;
+  overflow-y: auto;
+  /* ONLY the right side scrolls */
   padding: 40px 80px;
-  max-width: 1400px;
-  margin: 0 auto;
-  display: flex;
-  flex-direction: column;
-  min-height: 100vh;
+  background: #fbfbfd;
+  scroll-behavior: smooth;
 }
 
 /* Components */
