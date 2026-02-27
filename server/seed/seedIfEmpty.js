@@ -1,6 +1,8 @@
 import { Item } from '../models/Item.js';
 import { Mission } from '../models/Mission.js';
 import { Request } from '../models/Request.js';
+import { Store } from '../models/Store.js';
+import { StoreProduct } from '../models/StoreProduct.js';
 
 const seedItems = [
   {
@@ -159,17 +161,98 @@ const seedRequests = [
   },
 ];
 
+const seedStores = [
+  {
+    id: 'store_stationery',
+    name: 'Campus Stationery',
+    type: 'stationery',
+    description: 'Official SIT stationery store near Main Block.',
+    location: 'Main Block - Ground Floor',
+    isActive: true,
+  },
+  {
+    id: 'store_bakery',
+    name: 'Campus Bakery',
+    type: 'bakery',
+    description: 'Fresh bakes and snacks for hostel students.',
+    location: 'Hostel Plaza',
+    isActive: true,
+  },
+];
+
+const seedStoreProducts = [
+  {
+    id: 'prod_pen',
+    storeId: 'store_stationery',
+    name: 'Gel Pen (Blue)',
+    price: 15,
+    category: 'Stationery',
+    description: 'Smooth-writing 0.7mm blue gel pen, exam friendly.',
+    isAvailable: true,
+  },
+  {
+    id: 'prod_notebook',
+    storeId: 'store_stationery',
+    name: 'A4 Notebook (200 pages)',
+    price: 80,
+    category: 'Stationery',
+    description: 'Single-line ruled notebook with hard cover.',
+    isAvailable: true,
+  },
+  {
+    id: 'prod_labcoat',
+    storeId: 'store_stationery',
+    name: 'Lab Coat Rental (1 Day)',
+    price: 50,
+    category: 'Lab Essentials',
+    description: 'Cleaned lab coat rental for practicals.',
+    isAvailable: true,
+  },
+  {
+    id: 'prod_puff',
+    storeId: 'store_bakery',
+    name: 'Veg Puff',
+    price: 25,
+    category: 'Snacks',
+    description: 'Freshly baked flaky veg puff.',
+    isAvailable: true,
+  },
+  {
+    id: 'prod_tea',
+    storeId: 'store_bakery',
+    name: 'Masala Tea',
+    price: 20,
+    category: 'Beverages',
+    description: 'Hot masala tea in paper cup.',
+    isAvailable: true,
+  },
+  {
+    id: 'prod_combo',
+    storeId: 'store_bakery',
+    name: 'Evening Combo (Tea + Puff)',
+    price: 40,
+    category: 'Combos',
+    description: 'One masala tea with one veg puff.',
+    isAvailable: true,
+  },
+];
+
 export async function seedIfEmpty() {
-  const [itemCount, missionCount, requestCount] = await Promise.all([
-    Item.countDocuments({}),
-    Mission.countDocuments({}),
-    Request.countDocuments({}),
-  ]);
+  const [itemCount, missionCount, requestCount, storeCount, productCount] =
+    await Promise.all([
+      Item.countDocuments({}),
+      Mission.countDocuments({}),
+      Request.countDocuments({}),
+      Store.countDocuments({}),
+      StoreProduct.countDocuments({}),
+    ]);
 
   const ops = [];
   if (itemCount === 0) ops.push(Item.insertMany(seedItems));
   if (missionCount === 0) ops.push(Mission.insertMany(seedMissions));
   if (requestCount === 0) ops.push(Request.insertMany(seedRequests));
+  if (storeCount === 0) ops.push(Store.insertMany(seedStores));
+  if (productCount === 0) ops.push(StoreProduct.insertMany(seedStoreProducts));
   await Promise.all(ops);
 }
 

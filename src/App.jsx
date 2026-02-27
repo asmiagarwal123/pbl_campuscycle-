@@ -11,6 +11,7 @@ import MyOrders from './views/MyOrders';
 import ZoneC from './views/ZoneC';
 import ISOBoard from './views/ISOBoard';
 import RedeemStore from './views/RedeemStore';
+import CampusStore from './views/CampusStore';
 
 // --- Phase 1: The Landing Banner ---
 const LandingPage = () => {
@@ -228,6 +229,7 @@ const AppContent = () => {
       <Route path="/orders" element={<PortalShell roleRequired="student"><MyOrders /></PortalShell>} />
       <Route path="/karma" element={<PortalShell roleRequired="student"><ZoneC /></PortalShell>} />
       <Route path="/iso" element={<PortalShell roleRequired="student"><ISOBoard /></PortalShell>} />
+      <Route path="/store" element={<PortalShell roleRequired="student"><CampusStore /></PortalShell>} />
       <Route path="/redeem" element={<PortalShell roleRequired="student"><RedeemStore /></PortalShell>} />
 
       {/* Compatibility Aliases */}

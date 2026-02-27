@@ -10,6 +10,8 @@ import missionsRouter from './routes/missions.js';
 import ordersRouter from './routes/orders.js';
 import requestsRouter from './routes/requests.js';
 import adminRouter from './routes/admin.js';
+import storesRouter from './routes/stores.js';
+import storeOrdersRouter from './routes/storeOrders.js';
 import { seedIfEmpty } from './seed/seedIfEmpty.js';
 
 dotenv.config();
@@ -39,6 +41,8 @@ app.use('/api/missions', missionsRouter);
 app.use('/api/orders', ordersRouter);
 app.use('/api/requests', requestsRouter);
 app.use('/api/admin', adminRouter);
+app.use('/api/stores', storesRouter);
+app.use('/api/store-orders', storeOrdersRouter);
 
 const PORT = Number(process.env.PORT || 5050);
 const MONGODB_URI =

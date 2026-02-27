@@ -15,6 +15,8 @@ export const AppProvider = ({ children }) => {
   const [missions, setMissions] = useState([]);
   const [orders, setOrders] = useState([]);
   const [requests, setRequests] = useState([]);
+  const [stores, setStores] = useState([]);
+  const [storeOrders, setStoreOrders] = useState([]);
   const [isBootstrapping, setIsBootstrapping] = useState(true);
 
   const authHeader = useMemo(() => {
@@ -39,16 +41,23 @@ export const AppProvider = ({ children }) => {
   };
 
   const refreshAll = async (role) => {
-    const [itemsRes, missionsRes, requestsRes, ordersRes] = await Promise.all([
+    const [itemsRes, missionsRes, requestsRes, ordersRes, storesRes, storeOrdersRes] =
+      await Promise.all([
       apiFetch('/api/items'),
       apiFetch('/api/missions'),
       apiFetch('/api/requests'),
       role ? apiFetch('/api/orders') : Promise.resolve({ orders: [] }),
+      role ? apiFetch('/api/stores') : Promise.resolve({ stores: [] }),
+      role === 'admin'
+        ? apiFetch('/api/store-orders')
+        : Promise.resolve({ orders: [] }),
     ]);
     setItems(itemsRes.items || []);
     setMissions(missionsRes.missions || []);
     setRequests(requestsRes.requests || []);
     setOrders(ordersRes.orders || []);
+    setStores(storesRes.stores || []);
+    setStoreOrders(storeOrdersRes.orders || []);
   };
 
   useEffect(() => {
@@ -159,6 +168,24 @@ export const AppProvider = ({ children }) => {
     return res;
   };
 
+  const placeStoreOrder = async (storeId, cartItems, delivery) => {
+    const itemsPayload = cartItems.map((ci) => ({
+      productId: ci.id,
+      qty: ci.qty || 1,
+    }));
+    const res = await apiFetch('/api/store-orders', {
+      method: 'POST',
+      body: JSON.stringify({
+        storeId,
+        items: itemsPayload,
+        hostelBlock: delivery.hostelBlock,
+        roomNumber: delivery.roomNumber,
+      }),
+    });
+    await refreshAll(user?.role);
+    return res.order;
+  };
+
   const verifyPin = async (pinValue) => {
     const res = await apiFetch('/api/orders/verify-pin', {
       method: 'POST',
@@ -216,6 +243,10 @@ export const AppProvider = ({ children }) => {
 
       orders,
       checkout,
+
+      stores,
+      storeOrders,
+      placeStoreOrder,
 
       requests,
       createRequest,

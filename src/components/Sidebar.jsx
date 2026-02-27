@@ -19,6 +19,7 @@ const Sidebar = () => {
             { path: '/orders', label: 'My Orders & PINs', icon: '📦' },
             { path: '/karma', label: 'Good Karma Hub', icon: '🤝' },
             { path: '/iso', label: 'ISO Board', icon: '🔍' },
+      { path: '/store', label: 'Campus Store', icon: '🛒' },
             { path: '/redeem', label: 'Redeem Store', icon: '✨' },
         ],
         ngo: [
