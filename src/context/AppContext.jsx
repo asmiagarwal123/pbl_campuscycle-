@@ -85,12 +85,23 @@ export const AppProvider = ({ children }) => {
   }, []);
 
   const loginAsRole = async (role, email, password) => {
-    const res = await fetch('/api/auth/login', {
+    let res = await fetch('/api/auth/login', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ role, email, password }),
     });
-    const data = await res.json().catch(() => ({}));
+    let data = await res.json().catch(() => ({}));
+
+    // Auto-register on first login if user doesn't exist yet
+    if (res.status === 404) {
+      res = await fetch('/api/auth/register', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ role, email, password }),
+      });
+      data = await res.json().catch(() => ({}));
+    }
+
     if (!res.ok) throw new Error(data?.error || `Login failed (${res.status})`);
     const { token: newToken, user: newUser } = data;
     setToken(newToken);
